@@ -736,57 +736,95 @@
   }
 
   function generateDetailedSceneNarrator(arcTitle, chunkText, globalPg, chars) {
-    const cleanArc = String(arcTitle || '').replace(/^Arc\s+\d+:\s*/i, '').trim() || 'babak ini';
-    const raw = String(chunkText || '').replace(/\s+/g, ' ').trim();
-    const low = raw.toLowerCase();
+    const raw = String(chunkText || '')
+      .replace(/\r\n/g, '\n')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n+/g, ' ')
+      .trim();
+    if (!raw) return `Halaman ${globalPg}\nPeristiwa pada halaman ini belum memiliki teks sumber.`;
 
-    const moodHints = [];
-    if (/malam|gelap|pekat|remang|bintang|bulan/.test(low)) moodHints.push('pencahayaan malam yang remang dan penuh bayangan');
-    if (/fajar|pagi|embun|matahari terbit|subuh/.test(low)) moodHints.push('cahaya fajar yang hangat menyinari awal peristiwa');
-    if (/sore|senja|petang/.test(low)) moodHints.push('warna langit senja yang dramatis dan syahdu');
-    if (/hujan|badai|petir|guntur|angin/.test(low)) moodHints.push('suasana hujan dan hembusan angin yang menegangkan');
-    if (/api|terbakar|kobaran|asap|hangus|bara/.test(low)) moodHints.push('kilatan kobaran api dan kepulan asap tebal di latar');
-    if (/sungai|pantai|air|kali|laut|ombak/.test(low)) moodHints.push('latar perairan terbuka dengan riak arus yang kontras');
-    if (/hutan|rimba|semak|pohon|gunung|lereng/.test(low)) moodHints.push('hamparan alam terbuka yang liar dan penuh misteri');
-    const moodLine = moodHints.length
-      ? `Suasana visual diperkuat oleh ${moodHints.slice(0, 2).join(' serta ')}.`
-      : 'Komposisi panel menekankan pencahayaan kontras, latar yang detail, serta ketegangan ruang di antara para tokoh.';
-
-    let actionLine = 'Bahasa tubuh, arah pandang, dan ekspresi wajah karakter menyoroti dinamika batin serta konflik yang sedang bergolak.';
-    if (/tarung|duel|serang|serbu|pukul|tendang|pedang|keris|senjata|tembak|peluru|panah|kelahi|keroyok|bentrok/.test(low)) {
-      actionLine = 'Dinamika gerak laga, sorot mata tajam, dan benturan tenaga menciptakan ketegangan tinggi yang menjadi fokus utama panel.';
-    } else if (/tangis|sedih|pilu|duka|gugur|wafat|mati|tewas|menyesal|sujud/.test(low)) {
-      actionLine = 'Ekspresi duka mendalam, bahu yang bergetar, dan jarak antarpanel menghadirkan nuansa emosional yang menyayat hati.';
-    } else if (/latih|belajar|nasihat|pesan|janji|sumpah|amanat|mengajar/.test(low)) {
-      actionLine = 'Sikap tubuh yang tegap, tatapan penuh tekad, dan gestur tenang menggambarkan momen penting penuh makna.';
-    } else if (/lari|kabur|kejar|kuntit|sembunyi|menyusup|terobos/.test(low)) {
-      actionLine = 'Gerakan cepat penuh kewaspadaan dan sudut pandang dinamis membuat pembaca merasakan langsung derasnya aksi pengejaran.';
-    }
-
-    const mentioned = (Array.isArray(chars) ? chars : [])
+    const charNames = (Array.isArray(chars) ? chars : [])
       .map((c) => (c.name || '').trim())
-      .filter((nm) => nm && low.includes(nm.toLowerCase()));
-    const castLine = mentioned.length
-      ? ` Fokus utama gambar tertuju pada ${mentioned.join(', ')}.`
-      : '';
+      .filter(Boolean)
+      .map((n) => n.toLowerCase());
 
-    const sentences = raw.match(/[^.!?]+[.!?]+/g) || (raw ? [raw] : []);
-    const trimSent = (s, max) => {
-      const t = String(s || '').trim();
-      if (t.length <= max) return t;
-      const cut = t.slice(0, max);
-      const sp = cut.lastIndexOf(' ');
-      return (sp > 60 ? cut.slice(0, sp) : cut).trim() + '...';
-    };
-    const open = sentences[0] ? trimSent(sentences[0], 190) : '';
-    const close = sentences.length >= 2 ? trimSent(sentences[sentences.length - 1], 165) : '';
+    // Pecah menjadi kalimat utuh (mempertahankan tanda baca penutup & tanda kutip)
+    const parts = raw.match(/[^.!?]+[.!?]+(?:["”’]+(?:\s+[a-z][^.!?,;]*[.!?])?)?|[^.!?]+$/g) || [raw];
+    const sentences = parts
+      .map((s) => s.replace(/\s+/g, ' ').trim())
+      .filter((s) => s.length >= 18 && /^[A-Z“"‘'0-9]/.test(s));
 
-    let narr = `Pada halaman ${globalPg} dalam babak "${cleanArc}", adegan dibuka dengan situasi berikut: ${open || 'peristiwa penting mulai berkembang.'}`;
-    narr += ` ${moodLine}${castLine} ${actionLine}`;
-    if (close && close !== open) {
-      narr += ` Rangkaian panel ini lalu mengarah pada momen kunci: ${close}`;
+    if (sentences.length === 0) return `Halaman ${globalPg}\n${raw}`;
+
+    const isPureDialogue = (s) => /^[“"'].+[”"']$/.test(s.trim());
+    const hasDialogue = (s) => /[“"][^”"]{4,}[”"]/.test(s);
+
+    const stripToProse = (s) => s.replace(/^[“"]+|[”"]+$/g, '').trim();
+
+    // Beri skor kalimat yang paling kuat sebagai narasi cerita yang mengalir (bukan potongan obrolan mentah)
+    const scored = sentences.map((s, idx) => {
+      const low = s.toLowerCase();
+      const words = countWords(s);
+      let score = 0;
+
+      // Utamakan kalimat narasi dibanding dialog murni
+      if (isPureDialogue(s)) score -= 3;
+      else if (!hasDialogue(s)) score += 3;
+      else score += 1;
+
+      // Posisi awal & akhir sangat penting untuk merangkum alur halaman
+      if (idx === 0) score += 3;
+      if (idx === sentences.length - 1) score += 2.5;
+
+      // Tokoh baku yang muncul
+      const charHits = charNames.filter((nm) => low.includes(nm)).length;
+      score += Math.min(3, charHits * 1.5);
+
+      // Kata-kata alur, emosi, tindakan, latar tempat & waktu
+      if (/\b(di dalam|di luar|di balik|kembali|menuju|bergegas|membuntuti|menunggu|tersadar|merenung|menyembunyikan|ditemukan|akhirnya|tiba-tiba|sementara|hingga|namun|tetapi|lalu|kemudian|sambil|masuk|keluar|berlari|melangkah|berdiri|duduk|melihat|menatap|memutuskan|mengingat|merasa|hatinya|pikirannya)\b/.test(low)) {
+        score += 2.5;
+      }
+
+      // Panjang kalimat ideal untuk paragraf narator
+      if (words >= 8 && words <= 34) score += 1.5;
+      else if (words > 45) score -= 1;
+
+      return { idx, s, words, score };
+    });
+
+    // Ambil maksimal 4-5 kalimat terbaik dengan target ~75-110 kata (gaya ringkasan cerita mengalir)
+    const targetMaxWords = 110;
+    const maxSentences = Math.min(5, sentences.length);
+    const picked = [];
+
+    if (sentences.length <= 4 && countWords(raw) <= targetMaxWords) {
+      picked.push(...scored);
+    } else {
+      const sorted = [...scored].sort((a, b) => b.score - a.score);
+      let usedWords = 0;
+      for (const item of sorted) {
+        if (picked.length >= maxSentences) break;
+        if (usedWords > 0 && usedWords + item.words > targetMaxWords) continue;
+        picked.push(item);
+        usedWords += item.words;
+      }
+      // Pastikan setidaknya kalimat pembuka atau 2 kalimat terpilih
+      if (picked.length === 0) picked.push(scored[0]);
+      picked.sort((a, b) => a.idx - b.idx);
     }
-    return narr;
+
+    const body = picked
+      .map((item) => {
+        let t = item.s.trim();
+        if (isPureDialogue(t)) {
+          t = stripToProse(t);
+        }
+        if (!/[.!?]["”’]?$/.test(t)) t += '.';
+        return t;
+      })
+      .join(' ');
+
+    return `Halaman ${globalPg}\n${body}`;
   }
 
   function ensureNarrators() {
@@ -981,13 +1019,13 @@
             <div class="source-excerpt" id="src_${key}">${escapeHtml(scene.fullText)}</div>
             <div class="narr-box" id="nbox_${key}" style="display:${showNarrBoxes ? 'block' : 'none'};">
               <div class="narr-head">
-                <span class="narr-label">Narator Halaman ${item.globalPage} (Penjelas Adegan Detail)</span>
+                <span class="narr-label">Narator Halaman ${item.globalPage} (Ringkasan Cerita)</span>
                 <div style="display:flex;gap:5px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-sm" data-action="gen-narr" data-key="${key}" data-arc-id="${arc.id}" data-idx="${idx}">Buat Otomatis</button>
                   <button type="button" class="btn btn-sm" data-action="copy-narr" data-key="${key}" data-pg="${item.globalPage}">Salin Narator</button>
                 </div>
               </div>
-              <textarea class="narr-input" data-action="narrator" data-key="${key}" placeholder="Narator detail yang menjelaskan adegan pada halaman ini...">${escapeHtml(item.narrator || '')}</textarea>
+              <textarea class="narr-input" data-action="narrator" data-key="${key}" placeholder="Halaman 1&#10;Tulis atau buat otomatis narasi cerita yang mengalir untuk halaman ini...">${escapeHtml(item.narrator || '')}</textarea>
             </div>
           </div>
           <div>
@@ -1136,7 +1174,8 @@
           showToast('Narator masih kosong. Klik "Buat Otomatis" terlebih dahulu.');
           return;
         }
-        copyText(`[Narator Hal. ${btn.dataset.pg}]\n${txt}`, `Narator Hal. ${btn.dataset.pg} disalin!`);
+        const narrOut = /^halaman\s+\d+/i.test(txt) ? txt : `Halaman ${btn.dataset.pg}\n${txt}`;
+        copyText(narrOut, `Narator Hal. ${btn.dataset.pg} disalin!`);
       });
     });
   }
@@ -1448,7 +1487,7 @@
         if(statusFilter!=='all' && it.status!==statusFilter) return '';
         if(q && !(a.title+' hal '+it.globalPage+' '+sc.summary+' '+sc.fullText+' '+(it.narrator||'')+' '+it.note).toLowerCase().includes(q)) return '';
         n++; const m=stMeta(it.status);
-        return '<div class="scene-row"><div class="pg-badge">Hal. '+it.globalPage+'<span>Arc '+(i+1)+'/'+a.scenes.length+'</span></div><div><div class="scene-desc">'+esc(sc.summary)+'</div><div class="scene-tag-line"><span>Vol. '+a.vol+' • '+sc.wordCount+' kata</span><button type="button" class="btn btn-sm" data-src="'+k+'">Lihat Teks Asli</button><button type="button" class="btn btn-sm" data-tn="'+k+'">'+(showNarr?'Sembunyikan Narator':'Lihat Narator')+'</button></div><div class="source-excerpt" id="src_'+k+'">'+esc(sc.fullText)+'</div><div class="narr-box" id="nb_'+k+'" style="display:'+(showNarr?'block':'none')+';"><div class="narr-head"><span class="narr-label">Narator Halaman '+it.globalPage+' (Penjelas Adegan Detail)</span><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-gn="'+k+'" data-a="'+a.id+'" data-i="'+i+'">Buat Otomatis</button><button type="button" class="btn btn-sm" data-cn="'+k+'" data-pg="'+it.globalPage+'">Salin Narator</button></div></div><textarea class="narr-input" data-nar="'+k+'" placeholder="Narator detail halaman ini...">'+esc(it.narrator||'')+'</textarea></div></div><div><button type="button" class="status-btn '+m.cls+'" data-cyc="'+k+'">'+m.label+'</button><div class="panel-input-wrap"><span>Panel:</span><input type="number" min="1" max="12" class="panel-num-input" value="'+it.panels+'" data-pnl="'+k+'"></div></div><div><textarea class="note-input" data-note="'+k+'" placeholder="Catatan / prompt ilustrasi...">'+esc(it.note)+'</textarea></div><div><button type="button" class="btn btn-sm" data-cp="'+k+'" data-a="'+a.id+'" data-i="'+i+'">Salin Brief</button></div></div>';
+        return '<div class="scene-row"><div class="pg-badge">Hal. '+it.globalPage+'<span>Arc '+(i+1)+'/'+a.scenes.length+'</span></div><div><div class="scene-desc">'+esc(sc.summary)+'</div><div class="scene-tag-line"><span>Vol. '+a.vol+' • '+sc.wordCount+' kata</span><button type="button" class="btn btn-sm" data-src="'+k+'">Lihat Teks Asli</button><button type="button" class="btn btn-sm" data-tn="'+k+'">'+(showNarr?'Sembunyikan Narator':'Lihat Narator')+'</button></div><div class="source-excerpt" id="src_'+k+'">'+esc(sc.fullText)+'</div><div class="narr-box" id="nb_'+k+'" style="display:'+(showNarr?'block':'none')+';"><div class="narr-head"><span class="narr-label">Narator Halaman '+it.globalPage+' (Ringkasan Cerita)</span><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-gn="'+k+'" data-a="'+a.id+'" data-i="'+i+'">Buat Otomatis</button><button type="button" class="btn btn-sm" data-cn="'+k+'" data-pg="'+it.globalPage+'">Salin Narator</button></div></div><textarea class="narr-input" data-nar="'+k+'" placeholder="Narator detail halaman ini...">'+esc(it.narrator||'')+'</textarea></div></div><div><button type="button" class="status-btn '+m.cls+'" data-cyc="'+k+'">'+m.label+'</button><div class="panel-input-wrap"><span>Panel:</span><input type="number" min="1" max="12" class="panel-num-input" value="'+it.panels+'" data-pnl="'+k+'"></div></div><div><textarea class="note-input" data-note="'+k+'" placeholder="Catatan / prompt ilustrasi...">'+esc(it.note)+'</textarea></div><div><button type="button" class="btn btn-sm" data-cp="'+k+'" data-a="'+a.id+'" data-i="'+i+'">Salin Brief</button></div></div>';
       }).join('');
       if(!rows) return '';
       let ad=0; a.scenes.forEach((_,i)=>{if(state.progress[a.id+'_p'+(i+1)].status==='done')ad++;});
@@ -1464,7 +1503,7 @@
     $('arcContainer').querySelectorAll('[data-nar]').forEach(ta=>ta.addEventListener('input',()=>{state.progress[ta.dataset.nar].narrator=ta.value;save();}));
     $('arcContainer').querySelectorAll('[data-tn]').forEach(b=>b.addEventListener('click',()=>{const el=$('nb_'+b.dataset.tn);const h=el.style.display==='none';el.style.display=h?'block':'none';b.textContent=h?'Sembunyikan Narator':'Lihat Narator';}));
     $('arcContainer').querySelectorAll('[data-gn]').forEach(b=>b.addEventListener('click',()=>{const a=state.arcs.find(x=>x.id===b.dataset.a);const sc=a.scenes[Number(b.dataset.i)];const it=state.progress[b.dataset.gn];it.narrator=makeNarr(a.title,sc.fullText,it.globalPage);save();render();toast('Narator Hal. '+it.globalPage+' dibuat ulang!');}));
-    $('arcContainer').querySelectorAll('[data-cn]').forEach(b=>b.addEventListener('click',()=>{const t=(state.progress[b.dataset.cn].narrator||'').trim();if(!t){toast('Narator masih kosong.');return;}copy('[Narator Hal. '+b.dataset.pg+']\\n'+t,'Narator Hal. '+b.dataset.pg+' disalin!');}));
+    $('arcContainer').querySelectorAll('[data-cn]').forEach(b=>b.addEventListener('click',()=>{const t=(state.progress[b.dataset.cn].narrator||'').trim();if(!t){toast('Narator masih kosong.');return;}const no=/^halaman\\s+\\d+/i.test(t)?t:'Halaman '+b.dataset.pg+'\\n'+t;copy(no,'Narator Hal. '+b.dataset.pg+' disalin!');}));
   }
   $('searchInput').addEventListener('input',e=>{searchQuery=e.target.value;render();});
   $('statusFilter').addEventListener('change',e=>{statusFilter=e.target.value;render();});
@@ -1495,28 +1534,46 @@
   $('chkIncludeChars').checked = state.charOptions.includeInBrief!==false;
   $('chkSmartMatchChars').checked = state.charOptions.matchByPage!==false;
   function makeNarr(arcTitle,chunkText,pg){
-    const ca=String(arcTitle||'').replace(/^Arc\s+\d+:\s*/i,'').trim()||'babak ini';
-    const raw=String(chunkText||'').replace(/\s+/g,' ').trim(), low=raw.toLowerCase();
-    const mh=[];
-    if(/malam|gelap|pekat|remang|bintang|bulan/.test(low)) mh.push('pencahayaan malam yang remang dan penuh bayangan');
-    if(/fajar|pagi|embun|subuh/.test(low)) mh.push('cahaya fajar hangat menyinari awal peristiwa');
-    if(/sore|senja|petang/.test(low)) mh.push('warna langit senja yang dramatis');
-    if(/hujan|badai|petir|guntur|angin/.test(low)) mh.push('suasana hujan dan hembusan angin menegangkan');
-    if(/api|terbakar|kobaran|asap|hangus/.test(low)) mh.push('kilatan kobaran api dan kepulan asap tebal');
-    if(/sungai|pantai|air|kali|laut/.test(low)) mh.push('latar perairan terbuka dengan riak arus kontras');
-    if(/hutan|rimba|semak|pohon|gunung/.test(low)) mh.push('hamparan alam liar yang penuh misteri');
-    const ml=mh.length?'Suasana visual diperkuat oleh '+mh.slice(0,2).join(' serta ')+'.':'Komposisi panel menonjolkan pencahayaan kontras dan ketegangan ruang.';
-    let al='Bahasa tubuh dan ekspresi wajah karakter menyoroti konflik yang sedang bergolak.';
-    if(/tarung|duel|serang|serbu|pukul|pedang|keris|senjata|tembak|peluru/.test(low)) al='Dinamika gerak laga, sorot mata tajam, dan benturan tenaga menjadi titik fokus utama di dalam panel.';
-    else if(/tangis|sedih|pilu|duka|gugur|wafat|mati|tewas|menyesal/.test(low)) al='Ekspresi duka mendalam menghadirkan nuansa emosional yang menyayat hati.';
-    else if(/latih|belajar|nasihat|pesan|janji|sumpah/.test(low)) al='Sikap tegap dan tatapan penuh tekad menggambarkan momen penting sarat makna.';
-    const ment=(state.characters||[]).map(c=>(c.name||'').trim()).filter(nm=>nm&&low.includes(nm.toLowerCase()));
-    const cl=ment.length?' Fokus utama gambar tertuju pada '+ment.join(', ')+'.':'';
-    const ss=raw.match(/[^.!?]+[.!?]+/g)||(raw?[raw]:[]);
-    const tr=(s,m)=>{const t=String(s||'').trim();return t.length<=m?t:t.slice(0,m).replace(/\s+\S*$/,'')+'...';};
-    const op=ss[0]?tr(ss[0],190):'peristiwa penting mulai berkembang.';
-    const md=ss.length>=2?tr(ss[ss.length-1],165):'';
-    return 'Pada halaman '+pg+' dalam babak "'+ca+'", adegan dibuka dengan situasi berikut: '+op+' '+ml+cl+' '+al+(md&&md!==op?' Rangkaian panel ini lalu mengarah pada momen kunci: '+md:'');
+    const raw=String(chunkText||'').replace(/\\r\\n/g,'\\n').replace(/\\s+/g,' ').trim();
+    if(!raw) return 'Halaman '+pg+'\\nPeristiwa pada halaman ini belum memiliki teks sumber.';
+    const cnames=(state.characters||[]).map(c=>(c.name||'').trim().toLowerCase()).filter(Boolean);
+    const parts=raw.match(/[^.!?]+[.!?]+(?:["”’]+(?:\\s+[a-z][^.!?,;]*[.!?])?)?|[^.!?]+$/g)||[raw];
+    const sents=parts.map(s=>s.replace(/\\s+/g,' ').trim()).filter(s=>s.length>=18&&/^[A-Z“"‘'0-9]/.test(s));
+    if(!sents.length) return 'Halaman '+pg+'\\n'+raw;
+    const isQ=s=>/^[“"'].+[”"']$/.test(s.trim());
+    const hasQ=s=>/[“"][^”"]{4,}[”"]/.test(s);
+    const wc=s=>(s.trim().match(/\\S+/g)||[]).length;
+    const scored=sents.map((s,idx)=>{
+      const low=s.toLowerCase(), words=wc(s);
+      let sc=isQ(s)?-3:(!hasQ(s)?3:1);
+      if(idx===0) sc+=3;
+      if(idx===sents.length-1) sc+=2.5;
+      sc+=Math.min(3,cnames.filter(n=>low.includes(n)).length*1.5);
+      if(/\\b(di dalam|di luar|di balik|kembali|menuju|bergegas|membuntuti|menunggu|tersadar|merenung|menyembunyikan|ditemukan|akhirnya|tiba-tiba|sementara|hingga|namun|tetapi|lalu|kemudian|sambil|masuk|keluar|berlari|melangkah|berdiri|duduk|melihat|menatap|memutuskan|mengingat|merasa|hatinya|pikirannya)\\b/.test(low)) sc+=2.5;
+      if(words>=8&&words<=34) sc+=1.5; else if(words>45) sc-=1;
+      return {idx,s,words:words,sc};
+    });
+    const maxW=110, maxS=Math.min(5,sents.length);
+    const picked=[];
+    if(sents.length<=4&&wc(raw)<=maxW){ picked.push(...scored); }
+    else {
+      const sorted=[...scored].sort((a,b)=>b.sc-a.sc);
+      let used=0;
+      for(const it of sorted){
+        if(picked.length>=maxS) break;
+        if(used>0&&used+it.words>maxW) continue;
+        picked.push(it); used+=it.words;
+      }
+      if(!picked.length) picked.push(scored[0]);
+      picked.sort((a,b)=>a.idx-b.idx);
+    }
+    const body=picked.map(it=>{
+      let t=it.s.trim();
+      if(isQ(t)) t=t.replace(/^[“"]+|[”"]+$/g,'').trim();
+      if(!/[.!?]["”’]?$/.test(t)) t+='.';
+      return t;
+    }).join(' ');
+    return 'Halaman '+pg+'\\n'+body;
   }
   function narrBlock(it){
     if(state.charOptions.includeSceneNarr===false) return '';
