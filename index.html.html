@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator &amp; Tracker Roadmap Komik Otomatis</title>
+<style>
+  :root {
+    --bg: #0c0a08;
+    --surface: #15120e;
+    --surface-2: #1f1a14;
+    --border: rgba(255,243,220,0.09);
+    --text: #f4efe6;
+    --muted: #a69b8d;
+    --gold: #d4a24c;
+    --bronze: #e09f5a;
+    --done: #34d399;
+    --wip: #fbbf24;
+    --todo: #78716c;
+    --danger: #f87171;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font-family: inherit; color: var(--text); font-size: 13.5px; }
+  button { cursor: pointer; }
+
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 18px 18px 60px; }
+
+  /* Header */
+  .hero {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    padding: 22px 24px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #1b140d 0%, #2a1c12 58%, #1a1510 100%);
+    border: 1px solid rgba(212,162,76,0.38);
+    box-shadow: 0 20px 44px rgba(0,0,0,0.42);
+    margin-bottom: 18px;
+  }
+  .kicker {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+    background: rgba(212,162,76,0.16); border: 1px solid rgba(212,162,76,0.52); color: #f6d591;
+    margin-bottom: 8px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: clamp(21px, 3vw, 28px); letter-spacing: -0.02em; line-height: 1.2; }
+  .hero p { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 720px; }
+  .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 13px; border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-weight: 600; font-size: 12.5px; white-space: nowrap;
+    transition: background .15s ease, border-color .15s ease, transform .1s ease;
+  }
+  .btn:hover { background: #2c241b; border-color: rgba(255,243,220,0.22); }
+  .btn:active { transform: scale(0.98); }
+  .btn-gold { background: linear-gradient(135deg, #c99238, #e8bf68); color: #16110a; border-color: transparent; }
+  .btn-gold:hover { background: linear-gradient(135deg, #d7a044, #f2ce7b); border-color: transparent; }
+  .btn-danger { color: var(--danger); border-color: rgba(248,113,113,0.35); background: rgba(248,113,113,0.08); }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+
+  /* Generator Panel */
+  .gen-card {
+    background: var(--surface); border: 1px solid rgba(212,162,76,0.28);
+    border-radius: 16px; padding: 18px 20px; margin-bottom: 18px;
+  }
+  .gen-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .gen-head h2 { margin: 0; font-size: 16px; color: #f6d591; }
+  .gen-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;
+    margin-bottom: 12px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .input, .select, .textarea {
+    padding: 8px 11px; border-radius: 9px;
+    background: var(--bg); border: 1px solid var(--border); outline: none;
+    width: 100%;
+  }
+  .input:focus, .select:focus, .textarea:focus { border-color: var(--gold); }
+  .textarea-src {
+    min-height: 150px; resize: vertical; line-height: 1.5; font-size: 13px;
+  }
+  .gen-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .gen-left { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .file-hint { font-size: 12px; color: var(--muted); }
+
+  /* Character Bible Card */
+  .char-card {
+    background: var(--surface); border: 1px solid rgba(212,162,76,0.28);
+    border-radius: 16px; padding: 16px 20px; margin-bottom: 18px;
+  }
+  .char-sub { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+  .char-opts {
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+    margin-bottom: 12px; font-size: 12.5px; color: #e6dfd5;
+  }
+  .char-opts label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .char-list { display: flex; flex-direction: column; gap: 8px; }
+  .char-row {
+    display: grid; grid-template-columns: 210px 1fr auto; gap: 8px; align-items: start;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px;
+  }
+  @media (max-width: 760px) { .char-row { grid-template-columns: 1fr; } }
+  .char-desc { min-height: 46px; resize: vertical; line-height: 1.4; font-size: 12.5px; }
+  .char-empty { font-size: 12.5px; color: var(--muted); padding: 10px 0 4px; }
+
+  /* KPI & Overall Progress */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+  }
+  .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+  .kpi-lbl { font-size: 11.5px; color: var(--muted); }
+  .bar-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
+  }
+  .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; gap: 10px; flex-wrap: wrap; }
+  .bar-track { height: 10px; border-radius: 999px; background: #0a0806; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #b83b2a, var(--gold)); transition: width .25s ease; }
+
+  .vol-summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px;
+  }
+  .vol-mini {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    font-size: 12px;
+  }
+  .vol-mini-top { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px; }
+  .vol-mini .bar-track { height: 6px; }
+
+  /* Controls */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 12px; margin-bottom: 16px;
+  }
+  .tab-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+  }
+  .tab:hover { color: var(--text); background: var(--surface-2); }
+  .tab.active { background: rgba(212,162,76,0.18); color: #f6d591; border-color: rgba(212,162,76,0.48); }
+  .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* Arc Sections */
+  .arc-block {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; margin-bottom: 16px; overflow: hidden;
+  }
+  .arc-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 13px 16px;
+    background: linear-gradient(90deg, rgba(212,162,76,0.13), rgba(21,18,14,0.4));
+    border-bottom: 1px solid var(--border);
+  }
+  .arc-title { font-weight: 800; font-size: 15px; }
+  .arc-sub { font-size: 12px; color: var(--muted); }
+  .arc-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+
+  .arc-narrator-box {
+    padding: 11px 16px;
+    background: #120e0a;
+    border-bottom: 1px solid var(--border);
+  }
+  .arc-narrator-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .arc-narrator-label {
+    font-size: 11.5px; font-weight: 800; color: #f6d591; letter-spacing: 0.02em;
+  }
+  .arc-narrator-input {
+    width: 100%; min-height: 54px; resize: vertical;
+    padding: 8px 10px; border-radius: 9px;
+    background: var(--bg); border: 1px solid rgba(212,162,76,0.28);
+    font-size: 12.5px; color: #efe7da; line-height: 1.45;
+  }
+  .arc-narrator-input:focus { border-color: var(--gold); outline: none; }
+
+  .scene-list { display: flex; flex-direction: column; }
+  .scene-row {
+    display: grid;
+    grid-template-columns: 74px 1.35fr 112px 1fr auto;
+    gap: 12px; align-items: start;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,243,220,0.05);
+    transition: background .12s ease;
+  }
+  .scene-row:last-child { border-bottom: 0; }
+  .scene-row:hover { background: rgba(255,243,220,0.025); }
+  @media (max-width: 920px) {
+    .scene-row { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  .pg-badge {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6px 8px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    font-weight: 800; font-size: 13px; min-width: 64px;
+  }
+  .pg-badge span { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  .scene-desc { font-size: 13px; font-weight: 500; color: #f6f2eb; }
+  .scene-tag-line { font-size: 11.5px; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .source-excerpt {
+    display: none; margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+    background: #0f0c09; border: 1px solid rgba(212,162,76,0.22);
+    font-size: 12px; color: #dfd6c8; white-space: pre-wrap; max-height: 240px; overflow-y: auto;
+  }
+  .source-excerpt.open { display: block; }
+  .narr-box {
+    margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+    background: #100c08; border: 1px solid rgba(212,162,76,0.28);
+  }
+  .narr-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+  .narr-label { font-size: 11px; font-weight: 800; color: #f6d591; letter-spacing: 0.02em; }
+  .narr-input {
+    width: 100%; min-height: 78px; resize: vertical;
+    padding: 7px 9px; border-radius: 7px;
+    background: var(--bg); border: 1px solid var(--border);
+    font-size: 12px; color: #efe7da; line-height: 1.45;
+  }
+  .narr-input:focus { border-color: var(--gold); outline: none; }
+  .narr-opt-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    font-size: 12.5px; color: #e6dfd5;
+  }
+  .narr-opt-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+  .status-btn {
+    padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    border: 1px solid transparent; width: 100%; text-align: center;
+    transition: transform .1s ease;
+  }
+  .status-btn:active { transform: scale(0.96); }
+  .st-todo { background: rgba(120,113,108,0.2); border-color: rgba(120,113,108,0.45); color: #d6d3d1; }
+  .st-wip { background: rgba(251,191,36,0.18); border-color: rgba(251,191,36,0.5); color: #fcd34d; }
+  .st-done { background: rgba(52,211,153,0.18); border-color: rgba(52,211,153,0.5); color: #6ee7b7; }
+
+  .panel-input-wrap { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .panel-num-input {
+    width: 52px; padding: 3px 6px; border-radius: 6px; text-align: center;
+    background: var(--bg); border: 1px solid var(--border); font-weight: 700;
+  }
+  .note-input {
+    width: 100%; min-height: 44px; resize: vertical;
+    padding: 6px 9px; border-radius: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    font-size: 12px; color: #e6dfd5; line-height: 1.4;
+  }
+  .note-input:focus { border-color: var(--gold); outline: none; }
+
+  .empty-state {
+    background: var(--surface); border: 1px dashed rgba(212,162,76,0.35);
+    border-radius: 16px; padding: 38px 20px; text-align: center; color: var(--muted);
+  }
+  .empty-state strong { color: #f6d591; display: block; margin-bottom: 6px; font-size: 15px; }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 80;
+    display: none; place-items: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    width: 100%; max-width: 420px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 16px; }
+  .modal p { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 90;
+    background: #211a13; border: 1px solid rgba(212,162,76,0.55);
+    padding: 10px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+    opacity: 0; transform: translateY(10px); pointer-events: none; transition: all .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media print {
+    body { background: #fff !important; color: #111 !important; }
+    .hero-actions, .gen-card, .toolbar, .status-btn, .note-input, .btn, .toast, .modal-backdrop { display: none !important; }
+    .hero, .kpi, .bar-wrap, .arc-block, .vol-mini {
+      background: #fff !important; color: #111 !important; border-color: #ccc !important; box-shadow: none !important;
+    }
+    .scene-row { grid-template-columns: 60px 1fr !important; border-color: #ddd !important; }
+    .scene-desc { color: #111 !important; }
+    .source-excerpt { display: block !important; color: #222 !important; background: #f8f8f8 !important; border-color: #ddd !important; }
+    .arc-block { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <span class="kicker">Generator Roadmap Otomatis • 100% Offline di Browser</span>
+      <h1 id="pageTitle">Generator Roadmap Komik — Multi-Jilid</h1>
+      <p id="pageSub">Unggah file teks (<code>.txt</code> / <code>.md</code>) atau tempel teks novel jilid berikutnya (mis. <em>Bende Mataram Jilid 2, 3, dst.</em>). Aplikasi otomatis mendeteksi bab, membagi halaman, menghitung target panel (4–8 panel sesuai kepadatan dialog utuh), lalu siap diunduh menjadi 1 file tracker HTML mandiri.</p>
+    </div>
+    <div class="hero-actions">
+      <button id="btnToggleGen" class="btn" type="button">Sembunyikan Generator</button>
+      <button id="btnExportCsv" class="btn" type="button">Export CSV</button>
+      <button id="btnExportJson" class="btn" type="button">Backup JSON</button>
+      <button id="btnImportJson" class="btn" type="button">Impor JSON</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+      <button id="btnPrint" class="btn" type="button">Cetak / PDF</button>
+      <button id="btnDownloadTracker" class="btn btn-gold" type="button">Download Tracker HTML</button>
+    </div>
+  </header>
+
+  <section id="genCard" class="gen-card">
+    <div class="gen-head">
+      <h2>1. Masukkan Teks Cerita / Novel Sumber</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnSample" class="btn btn-sm" type="button">Muat Contoh Teks</button>
+        <button id="btnClearSrc" class="btn btn-sm" type="button">Kosongkan Teks</button>
+      </div>
+    </div>
+
+    <div class="gen-grid">
+      <div class="field">
+        <label for="cfgTitle">Judul Komik / Jilid</label>
+        <input id="cfgTitle" class="input" type="text" value="Bende Mataram — Jilid 2" placeholder="Contoh: Bende Mataram — Jilid 2">
+      </div>
+      <div class="field">
+        <label for="cfgAuthor">Penulis / Sumber</label>
+        <input id="cfgAuthor" class="input" type="text" value="Herman Pratikto" placeholder="Nama pengarang / judul sumber">
+      </div>
+      <div class="field">
+        <label for="cfgVolumes">Jumlah Volume</label>
+        <select id="cfgVolumes" class="select">
+          <option value="1">1 Volume</option>
+          <option value="2">2 Volume</option>
+          <option value="3">3 Volume</option>
+          <option value="4" selected>4 Volume</option>
+          <option value="6">6 Volume</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cfgPagesPerArc">Pembagian Halaman (Anti-Ringkas)</label>
+        <select id="cfgPagesPerArc" class="select">
+          <option value="auto180" selected>Otomatis — Tanpa Ringkas (~180 kata/hal)</option>
+          <option value="auto120">Otomatis — Sangat Lega (~120 kata/hal)</option>
+          <option value="auto260">Otomatis — Agak Padat (~260 kata/hal)</option>
+          <option value="4">Paksa 4 Halaman / Arc</option>
+          <option value="6">Paksa 6 Halaman / Arc</option>
+          <option value="8">Paksa 8 Halaman / Arc</option>
+          <option value="10">Paksa 10 Halaman / Arc</option>
+          <option value="12">Paksa 12 Halaman / Arc</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cfgMaxArcs">Jika Tanpa Judul Bab, Bagi Jadi</label>
+        <select id="cfgMaxArcs" class="select">
+          <option value="4">4 Arc</option>
+          <option value="6">6 Arc</option>
+          <option value="8" selected>8 Arc</option>
+          <option value="10">10 Arc</option>
+          <option value="12">12 Arc</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cfgPanelMode">Mode Target Panel</label>
+        <select id="cfgPanelMode" class="select">
+          <option value="auto" selected>Otomatis (4–8 panel sesuai teks)</option>
+          <option value="fixed4">Standar (4 panel / halaman)</option>
+          <option value="fixed6">Padat (6 panel / halaman)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label for="cfgStyle">Gaya Visual &amp; Aturan Brief</label>
+      <input id="cfgStyle" class="input" type="text" value="Ilustrasi komik silat Jawa klasik penuh tanpa label edisi. Pertahankan seluruh narasi dan dialog asli novel secara utuh (tanpa meringkas teks); tata balon dialog rapi di area kosong tanpa menutupi wajah atau jurus karakter.">
+    </div>
+
+    <div class="field">
+      <label for="srcText">Tempel Teks Novel (atau unggah file .txt / .md di bawah; untuk .docx/.pdf cukup salin-tempel teksnya ke kotak ini)</label>
+      <textarea id="srcText" class="textarea textarea-src" placeholder="Tempel isi buku/novel di sini...&#10;&#10;Tips: Penanda bab seperti 'BAB 1', 'BAB II', 'BAGIAN 1', atau pemisah '---oOo---' / '***' akan dikenali otomatis menjadi Arc terpisah."></textarea>
+    </div>
+
+    <div class="gen-toolbar">
+      <div class="gen-left">
+        <button id="btnUploadTxt" class="btn" type="button">Unggah File (.txt / .md)</button>
+        <input id="srcFile" type="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+        <span class="file-hint" id="srcStats">0 kata • 0 paragraf</span>
+      </div>
+      <button id="btnGenerate" class="btn btn-gold" type="button">Buat Roadmap Sekarang</button>
+    </div>
+  </section>
+
+  <section id="charBibleCard" class="char-card">
+    <div class="gen-head" style="margin-bottom:6px;">
+      <h2>2. Daftar Karakter Baku (Kontinuitas Lintas Akun)</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnSampleChars" class="btn btn-sm" type="button">Muat Contoh Bende Mataram</button>
+        <button id="btnCopyChars" class="btn btn-sm" type="button">Salin Semua Karakter</button>
+        <button id="btnAddChar" class="btn btn-gold btn-sm" type="button">+ Tambah Karakter</button>
+      </div>
+    </div>
+    <p class="char-sub">Isi ciri fisik, usia, rambut, pakaian, dan warna tiap tokoh agar desain tetap konsisten saat <em>brief</em> ditempel di akun atau obrolan Gemini yang berbeda. Daftar ini ikut tersimpan di Backup JSON dan file Tracker HTML hasil unduhan.</p>
+    <div class="char-opts">
+      <label><input type="checkbox" id="chkIncludeChars" checked> Sertakan otomatis di <b>Salin Brief</b></label>
+      <label><input type="checkbox" id="chkSmartMatchChars" checked> Hanya karakter yang namanya muncul di teks halaman (bila tak ada kecocokan, sertakan semua)</label>
+    </div>
+    <div id="charList" class="char-list"></div>
+  </section>
+
+  <div id="trackerSection">
+    <section class="kpi-grid">
+      <div class="kpi"><div class="kpi-val" id="kpiDone">0 / 0</div><div class="kpi-lbl">Halaman Selesai</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiWip" style="color:var(--wip);">0</div><div class="kpi-lbl">Sedang Dikerjakan</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiPanels" style="color:var(--bronze);">0</div><div class="kpi-lbl">Total Target Panel</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiPct" style="color:var(--gold);">0%</div><div class="kpi-lbl">Persentase Rampung</div></div>
+    </section>
+
+    <section class="bar-wrap">
+      <div class="bar-head">
+        <span id="overallHeading">Progres Keseluruhan</span>
+        <span id="overallLabel">0 dari 0 halaman selesai (0%)</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+      <div class="vol-summary-grid" id="volSummaryGrid"></div>
+      <div class="narr-opt-bar">
+        <label><input type="checkbox" id="chkIncludeSceneNarr" checked> Sertakan <b>Narator Adegan</b> detail otomatis di <b>Salin Brief</b></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnToggleAllNarr" class="btn btn-sm" type="button">Tutup Semua Narator</button>
+          <button id="btnRegenAllNarr" class="btn btn-sm" type="button">Buat Ulang Semua Narator</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="toolbar">
+      <div class="tab-row" id="volTabs"></div>
+      <div class="filter-row">
+        <input id="searchInput" class="input" style="width:210px;" type="text" placeholder="Cari adegan / hal / dialog...">
+        <select id="statusFilter" class="select" style="width:140px;">
+          <option value="all">Semua Status</option>
+          <option value="todo">Belum</option>
+          <option value="wip">Proses</option>
+          <option value="done">Selesai</option>
+        </select>
+        <button id="btnReset" class="btn btn-danger btn-sm" type="button">Reset Progres</button>
+      </div>
+    </nav>
+
+    <main id="arcContainer"></main>
+  </div>
+</div>
+
+<div id="resetModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>Reset Seluruh Progres?</h3>
+    <p>Semua status halaman dan catatan pada roadmap aktif akan dikembalikan ke kondisi awal (Belum). Data teks &amp; pembagian Arc tetap aman.</p>
+    <div class="modal-actions">
+      <button id="btnCancelReset" class="btn" type="button">Batal</button>
+      <button id="btnConfirmReset" class="btn btn-danger" type="button">Ya, Reset Progres</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'generator_roadmap_komik_v1';
+  const $ = (id) => document.getElementById(id);
+
+  let state = {
+    meta: {
+      title: 'Bende Mataram — Jilid 2',
+      author: 'Herman Pratikto',
+      volumes: 4,
+      pagesPerArc: 'auto180',
+      styleRule: 'Ilustrasi komik silat Jawa klasik penuh tanpa label edisi. Pertahankan seluruh narasi dan dialog asli novel secara utuh (tanpa meringkas teks); tata balon dialog rapi di area kosong tanpa menutupi wajah atau jurus karakter.'
+    },
+    arcs: [],
+    progress: {},
+    characters: [],
+    charOptions: {
+      includeInBrief: true,
+      matchByPage: true,
+      includeSceneNarr: true
+    }
+  };
+
+  let activeVol = 'all';
+  let statusFilter = 'all';
+  let searchQuery = '';
+  let toastTimer = null;
+  let showNarrBoxes = true;
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function statusMeta(st) {
+    if (st === 'done') return { label: 'Selesai', cls: 'st-done', next: 'todo' };
+    if (st === 'wip') return { label: 'Proses', cls: 'st-wip', next: 'done' };
+    return { label: 'Belum', cls: 'st-todo', next: 'wip' };
+  }
+
+  function countWords(text) {
+    const m = String(text || '').trim().match(/\S+/g);
+    return m ? m.length : 0;
+  }
+
+  function updateSrcStats() {
+    const raw = $('srcText').value || '';
+    const words = countWords(raw);
+    const paras = raw.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).length;
+    $('srcStats').textContent = `${words.toLocaleString('id-ID')} kata • ${paras.toLocaleString('id-ID')} paragraf`;
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.arcs)) {
+          state = parsed;
+          $('cfgTitle').value = state.meta.title || '';
+          $('cfgAuthor').value = state.meta.author || '';
+          $('cfgVolumes').value = String(state.meta.volumes || 4);
+          $('cfgPagesPerArc').value = String(state.meta.pagesPerArc || 'auto180');
+          $('cfgStyle').value = state.meta.styleRule || '';
+          if (!Array.isArray(state.characters)) state.characters = [];
+          if (!state.charOptions) state.charOptions = { includeInBrief: true, matchByPage: true };
+          $('chkIncludeChars').checked = state.charOptions.includeInBrief !== false;
+          $('chkSmartMatchChars').checked = state.charOptions.matchByPage !== false;
+          if ($('chkIncludeSceneNarr')) $('chkIncludeSceneNarr').checked = state.charOptions.includeSceneNarr !== false;
+          ensureNarrators();
+        }
+      }
+    } catch (e) {}
+  }
+
+  function isChapterHeading(line) {
+    const t = line.trim();
+    if (!t || t.length > 90) return false;
+    if (/^(BAB|CHAPTER|BAGIAN|EPISODE|JILID)\s+([0-9]+|[IVXLCDM]+)\b/i.test(t)) return true;
+    if (/^#{1,3}\s+/.test(t)) return true;
+    if (/^[0-9]{1,2}\.\s+[A-Z]/.test(t) && t.length < 65) return true;
+    if (/^-{2,}\s*oOo\s*-{2,}$/i.test(t) || /^\*\s*\*\s*\*$/.test(t)) return false;
+    return false;
+  }
+
+  function splitIntoChapters(rawText, fallbackCount) {
+    const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+    const detected = [];
+    let current = null;
+
+    lines.forEach((line) => {
+      const trimmed = line.trim();
+      if (isChapterHeading(trimmed)) {
+        if (current && current.body.trim().length > 40) {
+          detected.push(current);
+        }
+        current = { title: trimmed.replace(/^#{1,3}\s+/, ''), body: '' };
+      } else {
+        if (!current) current = { title: 'Bagian Pembuka', body: '' };
+        current.body += line + '\n';
+      }
+    });
+    if (current && current.body.trim().length > 40) detected.push(current);
+
+    if (detected.length >= 2) {
+      return detected;
+    }
+
+    // Fallback: split by classic separator (---oOo--- / ***) or even paragraphs
+    const sepParts = rawText.split(/(?:^|\n)\s*(?:---+\s*oOo\s*---+|\*\s*\*\s*\*)\s*(?:\n|$)/i)
+      .map((s) => s.trim()).filter((s) => s.length > 60);
+
+    if (sepParts.length >= 2 && sepParts.length <= 16) {
+      return sepParts.map((part, i) => ({
+        title: `Bagian ${i + 1}`,
+        body: part
+      }));
+    }
+
+    // Fallback: divide paragraphs evenly into fallbackCount arcs
+    const paras = rawText.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    const totalArcs = Math.max(1, Math.min(fallbackCount, paras.length || 1));
+    const arcs = [];
+    for (let i = 0; i < totalArcs; i++) {
+      const start = Math.floor((i * paras.length) / totalArcs);
+      const end = Math.floor(((i + 1) * paras.length) / totalArcs);
+      const body = paras.slice(start, end).join('\n\n');
+      if (body.trim()) {
+        arcs.push({
+          title: `Arc ${i + 1}`,
+          body
+        });
+      }
+    }
+    return arcs;
+  }
+
+  function makeShortSummary(chunkText) {
+    // Keep clean full preview (no artificial 165-char truncation on normal comic pages)
+    return String(chunkText || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function calcAutoPanels(chunkText, mode) {
+    if (mode === 'fixed4') return 4;
+    if (mode === 'fixed6') return 6;
+    const words = countWords(chunkText);
+    const quotes = (chunkText.match(/[“"”]/g) || []).length / 2;
+    let score = 4;
+    if (words > 65) score += 1;
+    if (words > 110) score += 1;
+    if (words > 165) score += 1;
+    if (quotes >= 2) score += 1;
+    if (quotes >= 5) score += 1;
+    return Math.max(4, Math.min(8, Math.round(score)));
+  }
+
+  function splitLongParagraphBySentence(para, maxWords) {
+    const words = countWords(para);
+    if (words <= maxWords) return [para];
+    const sentences = para.match(/[^.!?]+[.!?]+(?:["”’]+)?|[^.!?]+$/g) || [para];
+    const chunks = [];
+    let cur = '';
+    let curW = 0;
+    sentences.forEach((s) => {
+      const st = s.trim();
+      if (!st) return;
+      const sw = countWords(st);
+      if (cur && curW + sw > maxWords) {
+        chunks.push(cur.trim());
+        cur = st;
+        curW = sw;
+      } else {
+        cur = cur ? `${cur} ${st}` : st;
+        curW += sw;
+      }
+    });
+    if (cur.trim()) chunks.push(cur.trim());
+    return chunks.length ? chunks : [para];
+  }
+
+  function splitTextIntoPages(body, pagesSetting) {
+    const rawParas = body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    if (rawParas.length === 0) return ['(Tidak ada teks)'];
+
+    // Automatic word-budget paging (NEVER drops, summarizes, or over-crams text!)
+    if (String(pagesSetting).startsWith('auto')) {
+      const maxWords = parseInt(String(pagesSetting).replace('auto', ''), 10) || 180;
+      const units = [];
+      rawParas.forEach((p) => {
+        if (countWords(p) > maxWords) {
+          splitLongParagraphBySentence(p, maxWords).forEach((part) => units.push(part));
+        } else {
+          units.push(p);
+        }
+      });
+
+      const pages = [];
+      let cur = [];
+      let curWords = 0;
+      units.forEach((u) => {
+        const uw = countWords(u);
+        if (cur.length > 0 && curWords + uw > maxWords) {
+          pages.push(cur.join('\n\n'));
+          cur = [u];
+          curWords = uw;
+        } else {
+          cur.push(u);
+          curWords += uw;
+        }
+      });
+      if (cur.length > 0) pages.push(cur.join('\n\n'));
+      return pages;
+    }
+
+    // Legacy fixed-page mode (if user explicitly picks Paksa N Halaman)
+    const pagesPerArc = Math.max(1, parseInt(pagesSetting, 10) || 8);
+    if (rawParas.length <= pagesPerArc) return rawParas;
+    const pages = [];
+    for (let i = 0; i < pagesPerArc; i++) {
+      const start = Math.floor((i * rawParas.length) / pagesPerArc);
+      const end = Math.floor(((i + 1) * rawParas.length) / pagesPerArc);
+      const chunk = rawParas.slice(start, end).join('\n\n');
+      pages.push(chunk || rawParas[Math.min(start, rawParas.length - 1)]);
+    }
+    return pages;
+  }
+
+  function generateDetailedSceneNarrator(arcTitle, chunkText, globalPg, chars) {
+    const cleanArc = String(arcTitle || '').replace(/^Arc\s+\d+:\s*/i, '').trim() || 'babak ini';
+    const raw = String(chunkText || '').replace(/\s+/g, ' ').trim();
+    const low = raw.toLowerCase();
+
+    const moodHints = [];
+    if (/malam|gelap|pekat|remang|bintang|bulan/.test(low)) moodHints.push('pencahayaan malam yang remang dan penuh bayangan');
+    if (/fajar|pagi|embun|matahari terbit|subuh/.test(low)) moodHints.push('cahaya fajar yang hangat menyinari awal peristiwa');
+    if (/sore|senja|petang/.test(low)) moodHints.push('warna langit senja yang dramatis dan syahdu');
+    if (/hujan|badai|petir|guntur|angin/.test(low)) moodHints.push('suasana hujan dan hembusan angin yang menegangkan');
+    if (/api|terbakar|kobaran|asap|hangus|bara/.test(low)) moodHints.push('kilatan kobaran api dan kepulan asap tebal di latar');
+    if (/sungai|pantai|air|kali|laut|ombak/.test(low)) moodHints.push('latar perairan terbuka dengan riak arus yang kontras');
+    if (/hutan|rimba|semak|pohon|gunung|lereng/.test(low)) moodHints.push('hamparan alam terbuka yang liar dan penuh misteri');
+    const moodLine = moodHints.length
+      ? `Suasana visual diperkuat oleh ${moodHints.slice(0, 2).join(' serta ')}.`
+      : 'Komposisi panel menekankan pencahayaan kontras, latar yang detail, serta ketegangan ruang di antara para tokoh.';
+
+    let actionLine = 'Bahasa tubuh, arah pandang, dan ekspresi wajah karakter menyoroti dinamika batin serta konflik yang sedang bergolak.';
+    if (/tarung|duel|serang|serbu|pukul|tendang|pedang|keris|senjata|tembak|peluru|panah|kelahi|keroyok|bentrok/.test(low)) {
+      actionLine = 'Dinamika gerak laga, sorot mata tajam, dan benturan tenaga menciptakan ketegangan tinggi yang menjadi fokus utama panel.';
+    } else if (/tangis|sedih|pilu|duka|gugur|wafat|mati|tewas|menyesal|sujud/.test(low)) {
+      actionLine = 'Ekspresi duka mendalam, bahu yang bergetar, dan jarak antarpanel menghadirkan nuansa emosional yang menyayat hati.';
+    } else if (/latih|belajar|nasihat|pesan|janji|sumpah|amanat|mengajar/.test(low)) {
+      actionLine = 'Sikap tubuh yang tegap, tatapan penuh tekad, dan gestur tenang menggambarkan momen penting penuh makna.';
+    } else if (/lari|kabur|kejar|kuntit|sembunyi|menyusup|terobos/.test(low)) {
+      actionLine = 'Gerakan cepat penuh kewaspadaan dan sudut pandang dinamis membuat pembaca merasakan langsung derasnya aksi pengejaran.';
+    }
+
+    const mentioned = (Array.isArray(chars) ? chars : [])
+      .map((c) => (c.name || '').trim())
+      .filter((nm) => nm && low.includes(nm.toLowerCase()));
+    const castLine = mentioned.length
+      ? ` Fokus utama gambar tertuju pada ${mentioned.join(', ')}.`
+      : '';
+
+    const sentences = raw.match(/[^.!?]+[.!?]+/g) || (raw ? [raw] : []);
+    const trimSent = (s, max) => {
+      const t = String(s || '').trim();
+      if (t.length <= max) return t;
+      const cut = t.slice(0, max);
+      const sp = cut.lastIndexOf(' ');
+      return (sp > 60 ? cut.slice(0, sp) : cut).trim() + '...';
+    };
+    const open = sentences[0] ? trimSent(sentences[0], 190) : '';
+    const close = sentences.length >= 2 ? trimSent(sentences[sentences.length - 1], 165) : '';
+
+    let narr = `Pada halaman ${globalPg} dalam babak "${cleanArc}", adegan dibuka dengan situasi berikut: ${open || 'peristiwa penting mulai berkembang.'}`;
+    narr += ` ${moodLine}${castLine} ${actionLine}`;
+    if (close && close !== open) {
+      narr += ` Rangkaian panel ini lalu mengarah pada momen kunci: ${close}`;
+    }
+    return narr;
+  }
+
+  function ensureNarrators() {
+    state.arcs.forEach((arc) => {
+      arc.scenes.forEach((sc, idx) => {
+        const k = `${arc.id}_p${idx + 1}`;
+        const it = state.progress[k];
+        if (it && !it.narrator) {
+          it.narrator = generateDetailedSceneNarrator(arc.title, sc.fullText, it.globalPage, state.characters);
+        }
+      });
+    });
+  }
+
+  function generateRoadmap() {
+    const raw = $('srcText').value.trim();
+    if (raw.length < 30) {
+      showToast('Tempel atau unggah teks cerita minimal satu paragraf terlebih dahulu.');
+      return;
+    }
+
+    const title = $('cfgTitle').value.trim() || 'Roadmap Komik Baru';
+    const author = $('cfgAuthor').value.trim() || 'Naskah Sumber';
+    const numVols = Math.max(1, parseInt($('cfgVolumes').value, 10) || 4);
+    const pagesPerArc = $('cfgPagesPerArc').value || 'auto180';
+    const maxArcs = Math.max(1, parseInt($('cfgMaxArcs').value, 10) || 8);
+    const panelMode = $('cfgPanelMode').value;
+    const styleRule = $('cfgStyle').value.trim() || 'Ilustrasi komik penuh tanpa label edisi. Pertahankan narasi & dialog asli secara utuh.';
+
+    const chapters = splitIntoChapters(raw, maxArcs);
+    const effVols = Math.min(numVols, chapters.length);
+    const arcs = [];
+    const progress = {};
+    let globalPg = 1;
+
+    chapters.forEach((ch, idx) => {
+      const vol = Math.min(effVols, Math.floor((idx * effVols) / chapters.length) + 1);
+      const arcId = `arc${idx + 1}`;
+      const rawPages = splitTextIntoPages(ch.body, pagesPerArc);
+      const scenes = rawPages.map((chunk, pIdx) => {
+        const key = `${arcId}_p${pIdx + 1}`;
+        const panels = calcAutoPanels(chunk, panelMode);
+        const curPg = globalPg++;
+        progress[key] = {
+          globalPage: curPg,
+          status: 'todo',
+          panels,
+          note: '',
+          narrator: generateDetailedSceneNarrator(`Arc ${idx + 1}: ${ch.title.replace(/^Arc\s+\d+:\s*/i, '')}`, chunk, curPg, state.characters)
+        };
+        return {
+          summary: makeShortSummary(chunk),
+          fullText: chunk,
+          wordCount: countWords(chunk)
+        };
+      });
+
+      const chTitle = ch.title.replace(/^Arc\s+\d+:\s*/i, '');
+      const fullArcTitle = `Arc ${idx + 1}: ${chTitle}`;
+      arcs.push({
+        id: arcId,
+        vol,
+        title: fullArcTitle,
+        range: `${author} • ${scenes.length} halaman`,
+        scenes
+      });
+    });
+
+    const prevChars = Array.isArray(state.characters) ? state.characters : [];
+    const prevOpts = state.charOptions || { includeInBrief: true, matchByPage: true };
+    state = {
+      meta: { title, author, volumes: effVols, pagesPerArc, styleRule },
+      arcs,
+      progress,
+      characters: prevChars,
+      charOptions: prevOpts
+    };
+    activeVol = 'all';
+    statusFilter = 'all';
+    searchQuery = '';
+    $('searchInput').value = '';
+    $('statusFilter').value = 'all';
+
+    saveState();
+    renderAll();
+    showToast(`Roadmap berhasil dibuat: ${arcs.length} Arc • ${globalPg - 1} halaman!`);
+  }
+
+  function renderTabs() {
+    const totalPages = Object.keys(state.progress).length;
+    const tabRow = $('volTabs');
+    if (state.arcs.length === 0) {
+      tabRow.innerHTML = '';
+      return;
+    }
+    const volCounts = {};
+    state.arcs.forEach((a) => { volCounts[a.vol] = (volCounts[a.vol] || 0) + a.scenes.length; });
+    const vols = Object.keys(volCounts).map(Number).sort((a, b) => a - b);
+
+    tabRow.innerHTML = [
+      `<button class="tab ${activeVol === 'all' ? 'active' : ''}" data-vol="all" type="button">Semua (${totalPages})</button>`,
+      ...vols.map((v) => `<button class="tab ${String(v) === activeVol ? 'active' : ''}" data-vol="${v}" type="button">Volume ${v} (${volCounts[v]})</button>`)
+    ].join('');
+
+    tabRow.querySelectorAll('.tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeVol = tab.dataset.vol;
+        renderTabs();
+        renderArcs();
+      });
+    });
+  }
+
+  function updateSummary() {
+    const keys = Object.keys(state.progress);
+    const total = keys.length;
+    let done = 0, wip = 0, panels = 0;
+    keys.forEach((k) => {
+      const item = state.progress[k];
+      if (item.status === 'done') done++;
+      if (item.status === 'wip') wip++;
+      panels += Math.max(1, parseInt(item.panels, 10) || 4);
+    });
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    $('kpiDone').textContent = `${done} / ${total}`;
+    $('kpiWip').textContent = String(wip);
+    $('kpiPanels').textContent = panels.toLocaleString('id-ID');
+    $('kpiPct').textContent = `${pct}%`;
+    $('overallHeading').textContent = total
+      ? `${state.meta.title} (${state.meta.volumes} Volume • ${state.arcs.length} Arc • ${total} Halaman)`
+      : 'Progres Keseluruhan';
+    $('overallLabel').textContent = `${done} dari ${total} halaman selesai (${pct}%)`;
+    $('overallBar').style.width = `${pct}%`;
+
+    const volGrid = $('volSummaryGrid');
+    const vols = [...new Set(state.arcs.map((a) => a.vol))].sort((a, b) => a - b);
+    volGrid.innerHTML = vols.map((v) => {
+      const arcs = state.arcs.filter((a) => a.vol === v);
+      let vTotal = 0, vDone = 0;
+      arcs.forEach((a) => a.scenes.forEach((_, i) => {
+        vTotal++;
+        if (state.progress[`${a.id}_p${i + 1}`]?.status === 'done') vDone++;
+      }));
+      const vp = vTotal ? Math.round((vDone / vTotal) * 100) : 0;
+      return `<div class="vol-mini">
+        <div class="vol-mini-top"><span>Volume ${v}</span><span style="color:var(--gold);">${vDone}/${vTotal}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${vp}%"></div></div>
+        <button type="button" class="btn btn-gold btn-sm" style="width:100%;margin-top:8px;" data-dl-vol="${v}" title="Unduh file HTML mandiri khusus Volume/Jilid ${v}">Download HTML Vol. ${v}</button>
+      </div>`;
+    }).join('');
+    volGrid.querySelectorAll('[data-dl-vol]').forEach((btn) => {
+      btn.addEventListener('click', () => downloadVolumeStandalone(Number(btn.dataset.dlVol)));
+    });
+  }
+
+  function renderArcs() {
+    const container = $('arcContainer');
+    if (state.arcs.length === 0) {
+      container.innerHTML = `<div class="empty-state">
+        <strong>Belum ada roadmap yang dibuat</strong>
+        Tempel teks novel/cerita atau unggah file <code>.txt</code> / <code>.md</code> di panel generator di atas, lalu klik <b>Buat Roadmap Sekarang</b>.
+      </div>`;
+      return;
+    }
+
+    const q = searchQuery.trim().toLowerCase();
+    let renderedCount = 0;
+
+    const html = state.arcs.map((arc) => {
+      if (activeVol !== 'all' && String(arc.vol) !== activeVol) return '';
+
+      const rows = arc.scenes.map((scene, idx) => {
+        const key = `${arc.id}_p${idx + 1}`;
+        const item = state.progress[key];
+        if (!item) return '';
+        if (statusFilter !== 'all' && item.status !== statusFilter) return '';
+        if (q) {
+          const hay = `${arc.title} hal ${item.globalPage} ${scene.summary} ${scene.fullText} ${item.narrator || ''} ${item.note}`.toLowerCase();
+          if (!hay.includes(q)) return '';
+        }
+        renderedCount++;
+        const meta = statusMeta(item.status);
+        return `<div class="scene-row" data-key="${key}">
+          <div class="pg-badge">Hal. ${item.globalPage}<span>Arc ${idx + 1}/${arc.scenes.length}</span></div>
+          <div>
+            <div class="scene-desc">${escapeHtml(scene.summary)}</div>
+            <div class="scene-tag-line">
+              <span>Vol. ${arc.vol} • ${scene.wordCount} kata (Teks Utuh)</span>
+              <button type="button" class="btn btn-sm" data-action="toggle-src" data-key="${key}">Lihat Teks Asli</button>
+              <button type="button" class="btn btn-sm" data-action="toggle-narr" data-key="${key}">${showNarrBoxes ? 'Sembunyikan Narator' : 'Lihat Narator'}</button>
+            </div>
+            <div class="source-excerpt" id="src_${key}">${escapeHtml(scene.fullText)}</div>
+            <div class="narr-box" id="nbox_${key}" style="display:${showNarrBoxes ? 'block' : 'none'};">
+              <div class="narr-head">
+                <span class="narr-label">Narator Halaman ${item.globalPage} (Penjelas Adegan Detail)</span>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" data-action="gen-narr" data-key="${key}" data-arc-id="${arc.id}" data-idx="${idx}">Buat Otomatis</button>
+                  <button type="button" class="btn btn-sm" data-action="copy-narr" data-key="${key}" data-pg="${item.globalPage}">Salin Narator</button>
+                </div>
+              </div>
+              <textarea class="narr-input" data-action="narrator" data-key="${key}" placeholder="Narator detail yang menjelaskan adegan pada halaman ini...">${escapeHtml(item.narrator || '')}</textarea>
+            </div>
+          </div>
+          <div>
+            <button type="button" class="status-btn ${meta.cls}" data-action="cycle" data-key="${key}" title="Klik untuk ubah status">${meta.label}</button>
+            <div class="panel-input-wrap">
+              <span>Panel:</span>
+              <input type="number" min="1" max="12" class="panel-num-input" value="${item.panels}" data-action="panels" data-key="${key}">
+            </div>
+          </div>
+          <div>
+            <textarea class="note-input" placeholder="Catatan / prompt ilustrasi tambahan..." data-action="note" data-key="${key}">${escapeHtml(item.note)}</textarea>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="btn btn-sm" data-action="copy" data-key="${key}" data-arc-id="${arc.id}" data-idx="${idx}">Salin Brief</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      if (!rows) return '';
+
+      let arcDone = 0;
+      arc.scenes.forEach((_, i) => { if (state.progress[`${arc.id}_p${i + 1}`]?.status === 'done') arcDone++; });
+
+      return `<section class="arc-block">
+        <div class="arc-head">
+          <div>
+            <div class="arc-title">${escapeHtml(arc.title)}</div>
+            <div class="arc-sub">Volume ${arc.vol} • ${escapeHtml(arc.range)}</div>
+          </div>
+          <div class="arc-meta">
+            <span class="chip" style="color:${arcDone === arc.scenes.length ? 'var(--done)' : 'var(--gold)'};">${arcDone} / ${arc.scenes.length} Selesai</span>
+            <button type="button" class="btn btn-gold btn-sm" data-action="dl-arc" data-arc-id="${arc.id}" title="Unduh file HTML mandiri khusus Bab/Arc ini saja">Download HTML Bab Ini</button>
+            <button type="button" class="btn btn-sm" data-action="mark-arc" data-arc-id="${arc.id}">Tandai Arc Selesai</button>
+          </div>
+        </div>
+        <div class="scene-list">${rows}</div>
+      </section>`;
+    }).join('');
+
+    container.innerHTML = renderedCount > 0
+      ? html
+      : `<div class="arc-block" style="padding:36px;text-align:center;color:var(--muted);">Tidak ada halaman yang cocok dengan filter pencarian saat ini.</div>`;
+
+    container.querySelectorAll('[data-action="toggle-src"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const el = $('src_' + btn.dataset.key);
+        if (!el) return;
+        const open = el.classList.toggle('open');
+        btn.textContent = open ? 'Tutup Teks Asli' : 'Lihat Teks Asli';
+      });
+    });
+
+    container.querySelectorAll('[data-action="cycle"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.key;
+        state.progress[key].status = statusMeta(state.progress[key].status).next;
+        saveState();
+        updateSummary();
+        renderArcs();
+      });
+    });
+
+    container.querySelectorAll('[data-action="panels"]').forEach((inp) => {
+      inp.addEventListener('change', () => {
+        const key = inp.dataset.key;
+        state.progress[key].panels = Math.max(1, Math.min(12, parseInt(inp.value, 10) || 4));
+        saveState();
+        updateSummary();
+      });
+    });
+
+    container.querySelectorAll('[data-action="note"]').forEach((ta) => {
+      ta.addEventListener('input', () => {
+        state.progress[ta.dataset.key].note = ta.value;
+        saveState();
+      });
+    });
+
+    container.querySelectorAll('[data-action="copy"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const arc = state.arcs.find((a) => a.id === btn.dataset.arcId);
+        const idx = parseInt(btn.dataset.idx, 10);
+        const scene = arc.scenes[idx];
+        const item = state.progress[btn.dataset.key];
+        const total = Object.keys(state.progress).length;
+        const incNarr = !state.charOptions || state.charOptions.includeSceneNarr !== false;
+        const narrTxt = (item.narrator || '').trim();
+        const narrBlock = incNarr && narrTxt
+          ? `\n\nNarator Halaman (cantumkan sebagai kotak narasi / buatkan juga teks narator pendamping agar pembaca langsung memahami seluruh adegan pada gambar komik ini):\n${narrTxt}`
+          : '';
+        const brief = `[${arc.title} — Hal. ${item.globalPage}/${total} | Target: ${item.panels} Panel]\nAdegan & Teks Asli Utuh:\n${scene.fullText}${narrBlock}${buildCharBriefBlock(scene.fullText)}\n\nAturan: ${state.meta.styleRule}`;
+        copyText(brief, `Brief utuh Hal. ${item.globalPage} disalin!`);
+      });
+    });
+
+    container.querySelectorAll('[data-action="dl-arc"]').forEach((btn) => {
+      btn.addEventListener('click', () => downloadArcStandalone(btn.dataset.arcId));
+    });
+
+    container.querySelectorAll('[data-action="mark-arc"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const arc = state.arcs.find((a) => a.id === btn.dataset.arcId);
+        if (!arc) return;
+        arc.scenes.forEach((_, i) => { state.progress[`${arc.id}_p${i + 1}`].status = 'done'; });
+        saveState();
+        updateSummary();
+        renderArcs();
+        showToast(`${arc.title} ditandai selesai!`);
+      });
+    });
+
+    container.querySelectorAll('[data-action="narrator"]').forEach((ta) => {
+      ta.addEventListener('input', () => {
+        state.progress[ta.dataset.key].narrator = ta.value;
+        saveState();
+      });
+    });
+
+    container.querySelectorAll('[data-action="toggle-narr"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const box = $('nbox_' + btn.dataset.key);
+        if (!box) return;
+        const hidden = box.style.display === 'none';
+        box.style.display = hidden ? 'block' : 'none';
+        btn.textContent = hidden ? 'Sembunyikan Narator' : 'Lihat Narator';
+      });
+    });
+
+    container.querySelectorAll('[data-action="gen-narr"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const arc = state.arcs.find((a) => a.id === btn.dataset.arcId);
+        const idx = parseInt(btn.dataset.idx, 10);
+        const sc = arc.scenes[idx];
+        const it = state.progress[btn.dataset.key];
+        it.narrator = generateDetailedSceneNarrator(arc.title, sc.fullText, it.globalPage, state.characters);
+        saveState();
+        renderArcs();
+        showToast(`Narator detail Hal. ${it.globalPage} dibuat ulang!`);
+      });
+    });
+
+    container.querySelectorAll('[data-action="copy-narr"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const txt = (state.progress[btn.dataset.key]?.narrator || '').trim();
+        if (!txt) {
+          showToast('Narator masih kosong. Klik "Buat Otomatis" terlebih dahulu.');
+          return;
+        }
+        copyText(`[Narator Hal. ${btn.dataset.pg}]\n${txt}`, `Narator Hal. ${btn.dataset.pg} disalin!`);
+      });
+    });
+  }
+
+  const SAMPLE_CHARS = [
+    {
+      name: 'Hajar Karangpandan',
+      desc: 'Pendeta pengembara Jawa bertubuh kekar usia akhir 40–50-an, alis tebal garang, rambut hitam panjang terurai tertiup angin, jubah cokelat tua lusuh bahu terbuka dengan selendang.'
+    },
+    {
+      name: 'Jaga Saradenta',
+      desc: 'Tetua desa Jawa (Gelondong) berkumis uban tipis, baju lurik gelap, kain jarik batik, blangkon.'
+    },
+    {
+      name: 'Wirapati',
+      desc: 'Pendekar Jawa 24 tahun bertubuh lincah, rambut hitam rapi diikat ke belakang, surjan lurik Mataram, celana panjang gelap, sandal kulit.'
+    },
+    {
+      name: 'Kodrat',
+      desc: 'Pria Jawa tinggi kurus bermata gelisah, baju tunik desa warna gelap.'
+    },
+    {
+      name: 'Sangaji',
+      desc: 'Pemuda Jawa kurus tangkas usia remaja akhir, mata tajam penuh tekad, pakaian rakyat desa sederhana warna kusam, rambut hitam pendek agak acak.'
+    }
+  ];
+
+  function buildCharBriefBlock(sceneText) {
+    const opts = state.charOptions || { includeInBrief: true, matchByPage: true };
+    if (opts.includeInBrief === false) return '';
+    const valid = (state.characters || []).filter((c) => (c.name || '').trim() || (c.desc || '').trim());
+    if (valid.length === 0) return '';
+    let chosen = valid;
+    if (opts.matchByPage !== false && sceneText) {
+      const low = sceneText.toLowerCase();
+      const matched = valid.filter((c) => {
+        const nm = (c.name || '').trim().toLowerCase();
+        return nm && low.includes(nm);
+      });
+      if (matched.length > 0) chosen = matched;
+    }
+    const lines = chosen.map((c) => `- ${(c.name || 'Tokoh').trim()}: ${(c.desc || '').trim()}`);
+    return `\n\nKarakter Baku (pertahankan wajah, rambut, dan pakaian persis sama; jika ada gambar referensi terlampir, jadikan acuan utama):\n${lines.join('\n')}`;
+  }
+
+  function renderChars() {
+    const list = $('charList');
+    if (!list) return;
+    const chars = Array.isArray(state.characters) ? state.characters : [];
+    if (chars.length === 0) {
+      list.innerHTML = `<div class="char-empty">Belum ada karakter baku. Klik <b>+ Tambah Karakter</b> atau <b>Muat Contoh Bende Mataram</b> untuk mulai mengisi.</div>`;
+      return;
+    }
+    list.innerHTML = chars.map((c, i) => `<div class="char-row" data-cidx="${i}">
+      <input type="text" class="input" data-cfield="name" data-cidx="${i}" placeholder="Nama tokoh (mis. Wirapati)" value="${escapeHtml(c.name || '')}">
+      <textarea class="textarea char-desc" data-cfield="desc" data-cidx="${i}" placeholder="Ciri fisik, usia, rambut, pakaian, warna, senjata...">${escapeHtml(c.desc || '')}</textarea>
+      <button type="button" class="btn btn-danger btn-sm" data-cdel="${i}" title="Hapus karakter">Hapus</button>
+    </div>`).join('');
+
+    list.querySelectorAll('[data-cfield]').forEach((el) => {
+      el.addEventListener('input', () => {
+        const i = Number(el.dataset.cidx);
+        const field = el.dataset.cfield;
+        if (!state.characters[i]) return;
+        state.characters[i][field] = el.value;
+        saveState();
+      });
+    });
+
+    list.querySelectorAll('[data-cdel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.cdel);
+        state.characters.splice(i, 1);
+        saveState();
+        renderChars();
+        showToast('Karakter dihapus.');
+      });
+    });
+  }
+
+  function renderAll() {
+    renderChars();
+    updateSummary();
+    renderTabs();
+    renderArcs();
+  }
+
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(successMsg); } catch (e) { showToast('Gagal menyalin teks.'); }
+    ta.remove();
+  }
+
+  function downloadBlob(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function safeSlug(str) {
+    return String(str || 'roadmap').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'roadmap';
+  }
+
+  // Export standalone HTML tracker containing the current generated roadmap data embedded directly
+  function downloadVolumeStandalone(volNum) {
+    const volArcs = state.arcs.filter((a) => Number(a.vol) === Number(volNum));
+    if (volArcs.length === 0) {
+      showToast(`Tidak ada Arc di Volume ${volNum}.`);
+      return;
+    }
+    const subProgress = {};
+    let pg = 1;
+    volArcs.forEach((arc) => {
+      arc.scenes.forEach((_, idx) => {
+        const k = `${arc.id}_p${idx + 1}`;
+        const orig = state.progress[k] || { status: 'todo', panels: 6, note: '' };
+        subProgress[k] = {
+          ...orig,
+          globalPage: pg++
+        };
+      });
+    });
+    const subState = {
+      meta: {
+        ...state.meta,
+        title: `${state.meta.title} — Volume ${volNum}`,
+        volumes: 1
+      },
+      arcs: volArcs.map((a) => ({ ...a, vol: 1 })),
+      progress: subProgress,
+      characters: Array.isArray(state.characters) ? state.characters : [],
+      charOptions: state.charOptions || { includeInBrief: true, matchByPage: true, includeNarrator: true }
+    };
+    const slug = safeSlug(`${state.meta.title}_volume_${volNum}`);
+    buildAndDownloadTracker(subState, slug, `${state.meta.title} — Volume ${volNum}`);
+  }
+
+  function downloadArcStandalone(arcId) {
+    const arc = state.arcs.find((a) => a.id === arcId);
+    if (!arc) return;
+    const subProgress = {};
+    arc.scenes.forEach((_, idx) => {
+      const k = `${arc.id}_p${idx + 1}`;
+      const orig = state.progress[k] || { status: 'todo', panels: 6, note: '' };
+      subProgress[k] = {
+        ...orig,
+        globalPage: idx + 1
+      };
+    });
+    const subState = {
+      meta: {
+        ...state.meta,
+        title: `${state.meta.title} — ${arc.title}`,
+        volumes: 1
+      },
+      arcs: [{ ...arc, vol: 1 }],
+      progress: subProgress,
+      characters: Array.isArray(state.characters) ? state.characters : [],
+      charOptions: state.charOptions || { includeInBrief: true, matchByPage: true, includeNarrator: true }
+    };
+    const slug = safeSlug(`${state.meta.title}_${arc.id}_${arc.title}`);
+    buildAndDownloadTracker(subState, slug, arc.title);
+  }
+
+  function downloadStandaloneTracker() {
+    if (state.arcs.length === 0) {
+      showToast('Buat roadmap terlebih dahulu sebelum mengunduh tracker HTML.');
+      return;
+    }
+    const slug = safeSlug(state.meta.title);
+    buildAndDownloadTracker(state, slug, state.meta.title);
+  }
+
+  function buildAndDownloadTracker(targetState, slug, toastLabel) {
+    const state = targetState;
+    const embeddedJson = JSON.stringify(targetState).replace(/<\/script>/gi, '<\\/script>');
+    const doc = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roadmap & Tracker — ${escapeHtml(state.meta.title)}</title>
+<style>${document.querySelector('style').textContent}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <span class="kicker">Tracker Produksi Komik • Hasil Generator</span>
+      <h1>${escapeHtml(state.meta.title)}</h1>
+      <p>Sumber: ${escapeHtml(state.meta.author)} • ${state.meta.volumes} Volume • ${state.arcs.length} Arc • ${Object.keys(state.progress).length} Halaman. Progres tersimpan otomatis di browser Anda.</p>
+    </div>
+    <div class="hero-actions">
+      <button id="btnExportCsv" class="btn" type="button">Export CSV</button>
+      <button id="btnExportJson" class="btn" type="button">Backup JSON</button>
+      <button id="btnImportJson" class="btn" type="button">Impor JSON</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+      <button id="btnPrint" class="btn" type="button">Cetak / PDF</button>
+    </div>
+  </header>
+  <section id="charBibleCard" class="char-card">
+    <div class="gen-head" style="margin-bottom:6px;">
+      <h2>Daftar Karakter Baku (Kontinuitas Lintas Akun)</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnCopyChars" class="btn btn-sm" type="button">Salin Semua Karakter</button>
+        <button id="btnAddChar" class="btn btn-gold btn-sm" type="button">+ Tambah Karakter</button>
+      </div>
+    </div>
+    <p class="char-sub">Pertahankan desain tokoh yang konsisten di akun atau obrolan berbeda. Centang opsi di bawah agar deskripsi karakter otomatis ikut tersalin saat menekan <b>Salin Brief</b>.</p>
+    <div class="char-opts">
+      <label><input type="checkbox" id="chkIncludeChars" checked> Sertakan otomatis di <b>Salin Brief</b></label>
+      <label><input type="checkbox" id="chkSmartMatchChars" checked> Hanya karakter yang namanya muncul di teks halaman (bila tak ada kecocokan, sertakan semua)</label>
+    </div>
+    <div id="charList" class="char-list"></div>
+  </section>
+  <section class="kpi-grid">
+    <div class="kpi"><div class="kpi-val" id="kpiDone">0 / 0</div><div class="kpi-lbl">Halaman Selesai</div></div>
+    <div class="kpi"><div class="kpi-val" id="kpiWip" style="color:var(--wip);">0</div><div class="kpi-lbl">Sedang Dikerjakan</div></div>
+    <div class="kpi"><div class="kpi-val" id="kpiPanels" style="color:var(--bronze);">0</div><div class="kpi-lbl">Total Target Panel</div></div>
+    <div class="kpi"><div class="kpi-val" id="kpiPct" style="color:var(--gold);">0%</div><div class="kpi-lbl">Persentase Rampung</div></div>
+  </section>
+  <section class="bar-wrap">
+    <div class="bar-head"><span>Progres Keseluruhan</span><span id="overallLabel">0%</span></div>
+    <div class="bar-track"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+    <div class="vol-summary-grid" id="volSummaryGrid"></div>
+    <div class="narr-opt-bar">
+      <label><input type="checkbox" id="chkIncludeSceneNarr" checked> Sertakan <b>Narator Adegan</b> detail otomatis di <b>Salin Brief</b></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnToggleAllNarr" class="btn btn-sm" type="button">Tutup Semua Narator</button>
+        <button id="btnRegenAllNarr" class="btn btn-sm" type="button">Buat Ulang Semua Narator</button>
+      </div>
+    </div>
+  </section>
+  <nav class="toolbar">
+    <div class="tab-row" id="volTabs"></div>
+    <div class="filter-row">
+      <input id="searchInput" class="input" style="width:210px;" type="text" placeholder="Cari adegan / hal / dialog...">
+      <select id="statusFilter" class="select" style="width:140px;">
+        <option value="all">Semua Status</option>
+        <option value="todo">Belum</option>
+        <option value="wip">Proses</option>
+        <option value="done">Selesai</option>
+      </select>
+    </div>
+  </nav>
+  <main id="arcContainer"></main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  const STORAGE_KEY = 'tracker_${slug}';
+  const INITIAL = ${embeddedJson};
+  let state = INITIAL;
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) {
+      const p = JSON.parse(s);
+      if (p && p.progress) Object.keys(state.progress).forEach(k => { if (p.progress[k]) state.progress[k] = { ...state.progress[k], ...p.progress[k] }; });
+      if (p && Array.isArray(p.characters)) state.characters = p.characters;
+      if (p && p.charOptions) state.charOptions = p.charOptions;
+      if (p && p.narrators) state.arcs.forEach(a=>{ if(typeof p.narrators[a.id]==='string') a.narrator=p.narrators[a.id]; });
+    }
+  } catch (e) {}
+  let activeVol = 'all', statusFilter = 'all', searchQuery = '', showNarr = true, tt = null;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2400); };
+  if (!Array.isArray(state.characters)) state.characters = [];
+  if (!state.charOptions) state.charOptions = { includeInBrief: true, matchByPage: true };
+  const save = () => { try { const narr={}; state.arcs.forEach(a=>narr[a.id]=a.narrator||''); localStorage.setItem(STORAGE_KEY, JSON.stringify({ progress: state.progress, characters: state.characters, charOptions: state.charOptions, narrators: narr })); } catch (e) {} };
+  const stMeta = st => st==='done'?{label:'Selesai',cls:'st-done',next:'todo'}:st==='wip'?{label:'Proses',cls:'st-wip',next:'done'}:{label:'Belum',cls:'st-todo',next:'wip'};
+  const copy = (txt,msg) => navigator.clipboard?.writeText ? navigator.clipboard.writeText(txt).then(()=>toast(msg)) : (() => { const a=document.createElement('textarea'); a.value=txt; document.body.appendChild(a); a.select(); try{document.execCommand('copy');toast(msg);}catch(e){} a.remove(); })();
+  const dl = (c,f,m) => { const u=URL.createObjectURL(new Blob([c],{type:m})); const a=document.createElement('a'); a.href=u; a.download=f; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),1200); };
+  function summary() {
+    const keys = Object.keys(state.progress); let d=0,w=0,p=0;
+    keys.forEach(k=>{ const x=state.progress[k]; if(x.status==='done')d++; if(x.status==='wip')w++; p+=Math.max(1,parseInt(x.panels,10)||4); });
+    const pct = keys.length?Math.round(d/keys.length*100):0;
+    $('kpiDone').textContent = d+' / '+keys.length; $('kpiWip').textContent=String(w); $('kpiPanels').textContent=p.toLocaleString('id-ID'); $('kpiPct').textContent=pct+'%';
+    $('overallLabel').textContent = d+' dari '+keys.length+' halaman selesai ('+pct+'%)'; $('overallBar').style.width=pct+'%';
+    const vols=[...new Set(state.arcs.map(a=>a.vol))].sort((a,b)=>a-b);
+    $('volSummaryGrid').innerHTML = vols.map(v=>{ let vt=0,vd=0; state.arcs.filter(a=>a.vol===v).forEach(a=>a.scenes.forEach((_,i)=>{vt++; if(state.progress[a.id+'_p'+(i+1)].status==='done')vd++;})); return '<div class="vol-mini"><div class="vol-mini-top"><span>Volume '+v+'</span><span style="color:var(--gold);">'+vd+'/'+vt+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+(vt?Math.round(vd/vt*100):0)+'%"></div></div></div>'; }).join('');
+  }
+  function tabs() {
+    const vc={}; state.arcs.forEach(a=>vc[a.vol]=(vc[a.vol]||0)+a.scenes.length);
+    const vols=Object.keys(vc).map(Number).sort((a,b)=>a-b);
+    $('volTabs').innerHTML = '<button class="tab '+(activeVol==='all'?'active':'')+'" data-vol="all" type="button">Semua ('+Object.keys(state.progress).length+')</button>' + vols.map(v=>'<button class="tab '+(String(v)===activeVol?'active':'')+'" data-vol="'+v+'" type="button">Volume '+v+' ('+vc[v]+')</button>').join('');
+    $('volTabs').querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{activeVol=b.dataset.vol;tabs();render();}));
+  }
+  function render() {
+    const q = searchQuery.trim().toLowerCase(); let n=0;
+    const html = state.arcs.map(a=>{
+      if(activeVol!=='all' && String(a.vol)!==activeVol) return '';
+      const rows = a.scenes.map((sc,i)=>{
+        const k=a.id+'_p'+(i+1), it=state.progress[k];
+        if(statusFilter!=='all' && it.status!==statusFilter) return '';
+        if(q && !(a.title+' hal '+it.globalPage+' '+sc.summary+' '+sc.fullText+' '+(it.narrator||'')+' '+it.note).toLowerCase().includes(q)) return '';
+        n++; const m=stMeta(it.status);
+        return '<div class="scene-row"><div class="pg-badge">Hal. '+it.globalPage+'<span>Arc '+(i+1)+'/'+a.scenes.length+'</span></div><div><div class="scene-desc">'+esc(sc.summary)+'</div><div class="scene-tag-line"><span>Vol. '+a.vol+' • '+sc.wordCount+' kata</span><button type="button" class="btn btn-sm" data-src="'+k+'">Lihat Teks Asli</button><button type="button" class="btn btn-sm" data-tn="'+k+'">'+(showNarr?'Sembunyikan Narator':'Lihat Narator')+'</button></div><div class="source-excerpt" id="src_'+k+'">'+esc(sc.fullText)+'</div><div class="narr-box" id="nb_'+k+'" style="display:'+(showNarr?'block':'none')+';"><div class="narr-head"><span class="narr-label">Narator Halaman '+it.globalPage+' (Penjelas Adegan Detail)</span><div style="display:flex;gap:5px;flex-wrap:wrap;"><button type="button" class="btn btn-sm" data-gn="'+k+'" data-a="'+a.id+'" data-i="'+i+'">Buat Otomatis</button><button type="button" class="btn btn-sm" data-cn="'+k+'" data-pg="'+it.globalPage+'">Salin Narator</button></div></div><textarea class="narr-input" data-nar="'+k+'" placeholder="Narator detail halaman ini...">'+esc(it.narrator||'')+'</textarea></div></div><div><button type="button" class="status-btn '+m.cls+'" data-cyc="'+k+'">'+m.label+'</button><div class="panel-input-wrap"><span>Panel:</span><input type="number" min="1" max="12" class="panel-num-input" value="'+it.panels+'" data-pnl="'+k+'"></div></div><div><textarea class="note-input" data-note="'+k+'" placeholder="Catatan / prompt ilustrasi...">'+esc(it.note)+'</textarea></div><div><button type="button" class="btn btn-sm" data-cp="'+k+'" data-a="'+a.id+'" data-i="'+i+'">Salin Brief</button></div></div>';
+      }).join('');
+      if(!rows) return '';
+      let ad=0; a.scenes.forEach((_,i)=>{if(state.progress[a.id+'_p'+(i+1)].status==='done')ad++;});
+      return '<section class="arc-block"><div class="arc-head"><div><div class="arc-title">'+esc(a.title)+'</div><div class="arc-sub">Volume '+a.vol+' • '+esc(a.range)+'</div></div><div class="arc-meta"><span class="chip" style="color:'+(ad===a.scenes.length?'var(--done)':'var(--gold)')+';">'+ad+' / '+a.scenes.length+' Selesai</span><button type="button" class="btn btn-sm" data-mk="'+a.id+'">Tandai Arc Selesai</button></div></div><div class="scene-list">'+rows+'</div></section>';
+    }).join('');
+    $('arcContainer').innerHTML = n ? html : '<div class="empty-state">Tidak ada halaman yang cocok dengan filter.</div>';
+    $('arcContainer').querySelectorAll('[data-src]').forEach(b=>b.addEventListener('click',()=>{const el=$('src_'+b.dataset.src);const o=el.classList.toggle('open');b.textContent=o?'Tutup Teks Asli':'Lihat Teks Asli';}));
+    $('arcContainer').querySelectorAll('[data-cyc]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.cyc;state.progress[k].status=stMeta(state.progress[k].status).next;save();summary();render();}));
+    $('arcContainer').querySelectorAll('[data-pnl]').forEach(inp=>inp.addEventListener('change',()=>{state.progress[inp.dataset.pnl].panels=Math.max(1,Math.min(12,parseInt(inp.value,10)||4));save();summary();}));
+    $('arcContainer').querySelectorAll('[data-note]').forEach(ta=>ta.addEventListener('input',()=>{state.progress[ta.dataset.note].note=ta.value;save();}));
+    $('arcContainer').querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',()=>{const a=state.arcs.find(x=>x.id===b.dataset.a);const sc=a.scenes[Number(b.dataset.i)];const it=state.progress[b.dataset.cp];copy('['+a.title+' — Hal. '+it.globalPage+'/'+Object.keys(state.progress).length+' | Target: '+it.panels+' Panel]\\nAdegan & Teks Asli Utuh:\\n'+sc.fullText+narrBlock(it)+charBlock(sc.fullText)+'\\n\\nAturan: '+state.meta.styleRule,'Brief Hal. '+it.globalPage+' disalin!');}));
+    $('arcContainer').querySelectorAll('[data-mk]').forEach(b=>b.addEventListener('click',()=>{const a=state.arcs.find(x=>x.id===b.dataset.mk);a.scenes.forEach((_,i)=>state.progress[a.id+'_p'+(i+1)].status='done');save();summary();render();toast(a.title+' ditandai selesai!');}));
+    $('arcContainer').querySelectorAll('[data-nar]').forEach(ta=>ta.addEventListener('input',()=>{state.progress[ta.dataset.nar].narrator=ta.value;save();}));
+    $('arcContainer').querySelectorAll('[data-tn]').forEach(b=>b.addEventListener('click',()=>{const el=$('nb_'+b.dataset.tn);const h=el.style.display==='none';el.style.display=h?'block':'none';b.textContent=h?'Sembunyikan Narator':'Lihat Narator';}));
+    $('arcContainer').querySelectorAll('[data-gn]').forEach(b=>b.addEventListener('click',()=>{const a=state.arcs.find(x=>x.id===b.dataset.a);const sc=a.scenes[Number(b.dataset.i)];const it=state.progress[b.dataset.gn];it.narrator=makeNarr(a.title,sc.fullText,it.globalPage);save();render();toast('Narator Hal. '+it.globalPage+' dibuat ulang!');}));
+    $('arcContainer').querySelectorAll('[data-cn]').forEach(b=>b.addEventListener('click',()=>{const t=(state.progress[b.dataset.cn].narrator||'').trim();if(!t){toast('Narator masih kosong.');return;}copy('[Narator Hal. '+b.dataset.pg+']\\n'+t,'Narator Hal. '+b.dataset.pg+' disalin!');}));
+  }
+  $('searchInput').addEventListener('input',e=>{searchQuery=e.target.value;render();});
+  $('statusFilter').addEventListener('change',e=>{statusFilter=e.target.value;render();});
+  $('btnPrint').addEventListener('click',()=>window.print());
+  $('btnExportCsv').addEventListener('click',()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const r=[['Halaman','Volume','Arc','Status','Target Panel','Teks Asli','Narator Halaman','Catatan'].join(',')];state.arcs.forEach(a=>a.scenes.forEach((sc,i)=>{const it=state.progress[a.id+'_p'+(i+1)];r.push([it.globalPage,a.vol,q(a.title),it.status,it.panels,q(sc.fullText),q(it.narrator||''),q(it.note)].join(','));}));dl('\\uFEFF'+r.join('\\n'),'roadmap_${slug}.csv','text/csv;charset=utf-8');toast('CSV diunduh!');});
+  $('btnExportJson').addEventListener('click',()=>{dl(JSON.stringify(state,null,2),'backup_${slug}.json','application/json');toast('JSON diunduh!');});
+  $('btnImportJson').addEventListener('click',()=>$('importFile').click());
+  $('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const p=JSON.parse(String(ev.target.result));if(p&&p.progress){Object.keys(state.progress).forEach(k=>{if(p.progress[k])state.progress[k]={...state.progress[k],...p.progress[k]};});save();summary();render();toast('Progres dipulihkan!');}}catch(err){toast('JSON tidak valid.');}};r.readAsText(f,'utf-8');});
+  function charBlock(txt){
+    if(state.charOptions.includeInBrief===false) return '';
+    const v=(state.characters||[]).filter(c=>(c.name||'').trim()||(c.desc||'').trim());
+    if(!v.length) return '';
+    let ch=v;
+    if(state.charOptions.matchByPage!==false && txt){
+      const low=txt.toLowerCase();
+      const m=v.filter(c=>{const n=(c.name||'').trim().toLowerCase();return n&&low.includes(n);});
+      if(m.length) ch=m;
+    }
+    return '\\n\\nKarakter Baku (pertahankan wajah, rambut, dan pakaian persis sama; jika ada gambar referensi terlampir, jadikan acuan utama):\\n'+ch.map(c=>'- '+(c.name||'Tokoh').trim()+': '+(c.desc||'').trim()).join('\\n');
+  }
+  function renderChars(){
+    const el=$('charList');
+    if(!state.characters.length){ el.innerHTML='<div class="char-empty">Belum ada karakter baku. Klik <b>+ Tambah Karakter</b> untuk mulai mengisi.</div>'; return; }
+    el.innerHTML=state.characters.map((c,i)=>'<div class="char-row"><input type="text" class="input" data-cf="name" data-ci="'+i+'" placeholder="Nama tokoh" value="'+esc(c.name||'')+'"><textarea class="textarea char-desc" data-cf="desc" data-ci="'+i+'" placeholder="Ciri fisik, usia, rambut, pakaian, warna...">'+esc(c.desc||'')+'</textarea><button type="button" class="btn btn-danger btn-sm" data-cd="'+i+'">Hapus</button></div>').join('');
+    el.querySelectorAll('[data-cf]').forEach(x=>x.addEventListener('input',()=>{state.characters[Number(x.dataset.ci)][x.dataset.cf]=x.value;save();}));
+    el.querySelectorAll('[data-cd]').forEach(x=>x.addEventListener('click',()=>{state.characters.splice(Number(x.dataset.cd),1);save();renderChars();toast('Karakter dihapus.');}));
+  }
+  $('chkIncludeChars').checked = state.charOptions.includeInBrief!==false;
+  $('chkSmartMatchChars').checked = state.charOptions.matchByPage!==false;
+  function makeNarr(arcTitle,chunkText,pg){
+    const ca=String(arcTitle||'').replace(/^Arc\s+\d+:\s*/i,'').trim()||'babak ini';
+    const raw=String(chunkText||'').replace(/\s+/g,' ').trim(), low=raw.toLowerCase();
+    const mh=[];
+    if(/malam|gelap|pekat|remang|bintang|bulan/.test(low)) mh.push('pencahayaan malam yang remang dan penuh bayangan');
+    if(/fajar|pagi|embun|subuh/.test(low)) mh.push('cahaya fajar hangat menyinari awal peristiwa');
+    if(/sore|senja|petang/.test(low)) mh.push('warna langit senja yang dramatis');
+    if(/hujan|badai|petir|guntur|angin/.test(low)) mh.push('suasana hujan dan hembusan angin menegangkan');
+    if(/api|terbakar|kobaran|asap|hangus/.test(low)) mh.push('kilatan kobaran api dan kepulan asap tebal');
+    if(/sungai|pantai|air|kali|laut/.test(low)) mh.push('latar perairan terbuka dengan riak arus kontras');
+    if(/hutan|rimba|semak|pohon|gunung/.test(low)) mh.push('hamparan alam liar yang penuh misteri');
+    const ml=mh.length?'Suasana visual diperkuat oleh '+mh.slice(0,2).join(' serta ')+'.':'Komposisi panel menonjolkan pencahayaan kontras dan ketegangan ruang.';
+    let al='Bahasa tubuh dan ekspresi wajah karakter menyoroti konflik yang sedang bergolak.';
+    if(/tarung|duel|serang|serbu|pukul|pedang|keris|senjata|tembak|peluru/.test(low)) al='Dinamika gerak laga, sorot mata tajam, dan benturan tenaga menjadi titik fokus utama di dalam panel.';
+    else if(/tangis|sedih|pilu|duka|gugur|wafat|mati|tewas|menyesal/.test(low)) al='Ekspresi duka mendalam menghadirkan nuansa emosional yang menyayat hati.';
+    else if(/latih|belajar|nasihat|pesan|janji|sumpah/.test(low)) al='Sikap tegap dan tatapan penuh tekad menggambarkan momen penting sarat makna.';
+    const ment=(state.characters||[]).map(c=>(c.name||'').trim()).filter(nm=>nm&&low.includes(nm.toLowerCase()));
+    const cl=ment.length?' Fokus utama gambar tertuju pada '+ment.join(', ')+'.':'';
+    const ss=raw.match(/[^.!?]+[.!?]+/g)||(raw?[raw]:[]);
+    const tr=(s,m)=>{const t=String(s||'').trim();return t.length<=m?t:t.slice(0,m).replace(/\s+\S*$/,'')+'...';};
+    const op=ss[0]?tr(ss[0],190):'peristiwa penting mulai berkembang.';
+    const md=ss.length>=2?tr(ss[ss.length-1],165):'';
+    return 'Pada halaman '+pg+' dalam babak "'+ca+'", adegan dibuka dengan situasi berikut: '+op+' '+ml+cl+' '+al+(md&&md!==op?' Rangkaian panel ini lalu mengarah pada momen kunci: '+md:'');
+  }
+  function narrBlock(it){
+    if(state.charOptions.includeSceneNarr===false) return '';
+    const t=String((it&&it.narrator)||'').trim();
+    return t?'\\n\\nNarator Halaman (cantumkan sebagai kotak narasi / buatkan juga teks narator pendamping agar pembaca langsung memahami seluruh adegan pada gambar komik ini):\\n'+t:'';
+  }
+  $('chkIncludeSceneNarr').checked = state.charOptions.includeSceneNarr!==false;
+  $('chkIncludeSceneNarr').addEventListener('change',e=>{state.charOptions.includeSceneNarr=e.target.checked;save();});
+  $('btnToggleAllNarr').addEventListener('click',()=>{showNarr=!showNarr;$('btnToggleAllNarr').textContent=showNarr?'Tutup Semua Narator':'Tampilkan Semua Narator';render();});
+  $('btnRegenAllNarr').addEventListener('click',()=>{state.arcs.forEach(a=>a.scenes.forEach((sc,i)=>{const it=state.progress[a.id+'_p'+(i+1)];it.narrator=makeNarr(a.title,sc.fullText,it.globalPage);}));save();render();toast('Seluruh narator halaman dibuat ulang!');});
+  $('chkIncludeChars').addEventListener('change',e=>{state.charOptions.includeInBrief=e.target.checked;save();});
+  $('chkSmartMatchChars').addEventListener('change',e=>{state.charOptions.matchByPage=e.target.checked;save();});
+  $('btnAddChar').addEventListener('click',()=>{state.characters.push({name:'',desc:''});save();renderChars();});
+  $('btnCopyChars').addEventListener('click',()=>{const v=state.characters.filter(c=>(c.name||'').trim()||(c.desc||'').trim());if(!v.length){toast('Belum ada karakter baku.');return;}copy('Daftar Karakter Baku:\\n'+v.map(c=>'- '+(c.name||'Tokoh').trim()+': '+(c.desc||'').trim()).join('\\n'),'Semua karakter baku disalin!');});
+  renderChars(); summary(); tabs(); render();
+})();
+<\/script>
+</body>
+</html>`;
+    downloadBlob(doc, `roadmap_${slug}.html`, 'text/html;charset=utf-8');
+    showToast(`File HTML terpisah "${toastLabel}" berhasil diunduh!`);
+  }
+
+  // Bind controls
+  $('srcText').addEventListener('input', updateSrcStats);
+
+  $('btnUploadTxt').addEventListener('click', () => $('srcFile').click());
+  $('srcFile').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      $('srcText').value = String(ev.target.result || '');
+      if (!$('cfgTitle').value.trim()) {
+        $('cfgTitle').value = f.name.replace(/\.(txt|md)$/i, '');
+      }
+      updateSrcStats();
+      showToast(`File "${f.name}" berhasil dimuat!`);
+      e.target.value = '';
+    };
+    reader.readAsText(f, 'utf-8');
+  });
+
+  $('btnSample').addEventListener('click', () => {
+    $('cfgTitle').value = 'Bende Mataram — Jilid 2 (Contoh)';
+    $('cfgAuthor').value = 'Herman Pratikto';
+    $('srcText').value = `BAB 1: MALAM DI LAPANGAN ANCOL
+
+Malam turun pelan di pinggir pantai Ancol. Sangaji melangkah sendirian melewati deretan pohon nyiur dengan jantung berdebar kencang. Pesan Wirapati masih terngiang jelas di telinganya: "Datanglah nanti malam ke lapangan ini seorang diri."
+
+"Kau tepat waktu, Sangaji," terdengar suara tenang dari balik bayangan. Wirapati melangkah keluar sambil tersenyum tipis.
+
+"Aku ingin belajar agar kelak tak lagi dihina orang!" sahut Sangaji dengan mata menyala penuh tekad.
+
+BAB 2: LATIHAN PERTAMA SANGAJI
+
+Fajar menyingsing ketika latihan kecepatan tangan kosong dimulai. Wirapati menyuruh Sangaji menghindari lemparan kerikil tanpa menoleh ke belakang.
+
+"Jangan andalkan matamu saja, dengarkan kesiur anginnya!" seru Wirapati sambil melontarkan tiga kerikil berturut-turut.
+
+Sangaji jatuh berguling berkali-kali di atas rumput berembun, namun setiap kali terjatuh ia kembali bangkit dengan napas memburu.`;
+    updateSrcStats();
+    showToast('Contoh teks berhasil dimuat. Klik "Buat Roadmap Sekarang"!');
+  });
+
+  $('btnClearSrc').addEventListener('click', () => {
+    $('srcText').value = '';
+    updateSrcStats();
+  });
+
+  $('btnToggleGen').addEventListener('click', () => {
+    const card = $('genCard');
+    const hidden = card.style.display === 'none';
+    card.style.display = hidden ? '' : 'none';
+    $('btnToggleGen').textContent = hidden ? 'Sembunyikan Generator' : 'Tampilkan Generator';
+  });
+
+  $('btnGenerate').addEventListener('click', generateRoadmap);
+  $('btnDownloadTracker').addEventListener('click', downloadStandaloneTracker);
+  $('btnPrint').addEventListener('click', () => window.print());
+
+  $('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value; renderArcs(); });
+  $('statusFilter').addEventListener('change', (e) => { statusFilter = e.target.value; renderArcs(); });
+
+  $('btnExportCsv').addEventListener('click', () => {
+    if (state.arcs.length === 0) { showToast('Belum ada roadmap untuk diekspor.'); return; }
+    const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+    const rows = [['Halaman', 'Volume', 'Arc', 'Status', 'Target Panel', 'Teks Asli', 'Narator Halaman', 'Catatan'].join(',')];
+    state.arcs.forEach((arc) => {
+      arc.scenes.forEach((sc, idx) => {
+        const it = state.progress[`${arc.id}_p${idx + 1}`];
+        rows.push([it.globalPage, arc.vol, q(arc.title), it.status, it.panels, q(sc.fullText), q(it.narrator || ''), q(it.note)].join(','));
+      });
+    });
+    downloadBlob('\uFEFF' + rows.join('\n'), `roadmap_${safeSlug(state.meta.title)}.csv`, 'text/csv;charset=utf-8');
+    showToast('File CSV berhasil diunduh!');
+  });
+
+  $('btnExportJson').addEventListener('click', () => {
+    if (state.arcs.length === 0) { showToast('Belum ada roadmap untuk dicadangkan.'); return; }
+    downloadBlob(JSON.stringify(state, null, 2), `backup_${safeSlug(state.meta.title)}.json`, 'application/json;charset=utf-8');
+    showToast('Backup JSON berhasil diunduh!');
+  });
+
+  $('btnImportJson').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(String(ev.target.result || '{}'));
+        if (parsed && Array.isArray(parsed.arcs) && parsed.progress) {
+          state = parsed;
+          $('cfgTitle').value = state.meta?.title || '';
+          $('cfgAuthor').value = state.meta?.author || '';
+          if (!Array.isArray(state.characters)) state.characters = [];
+          if (!state.charOptions) state.charOptions = { includeInBrief: true, matchByPage: true };
+          $('chkIncludeChars').checked = state.charOptions.includeInBrief !== false;
+          $('chkSmartMatchChars').checked = state.charOptions.matchByPage !== false;
+          if ($('chkIncludeSceneNarr')) $('chkIncludeSceneNarr').checked = state.charOptions.includeSceneNarr !== false;
+          ensureNarrators();
+          saveState();
+          renderAll();
+          showToast('Progres & roadmap JSON berhasil dipulihkan!');
+        } else {
+          showToast('Format JSON tidak sesuai.');
+        }
+      } catch (err) {
+        showToast('Format file JSON tidak valid.');
+      }
+      e.target.value = '';
+    };
+    r.readAsText(f, 'utf-8');
+  });
+
+  $('btnReset').addEventListener('click', () => {
+    if (state.arcs.length === 0) { showToast('Belum ada roadmap aktif.'); return; }
+    $('resetModal').classList.add('open');
+  });
+  $('btnCancelReset').addEventListener('click', () => $('resetModal').classList.remove('open'));
+  $('btnConfirmReset').addEventListener('click', () => {
+    Object.keys(state.progress).forEach((k) => {
+      state.progress[k].status = 'todo';
+      state.progress[k].note = '';
+    });
+    saveState();
+    renderAll();
+    $('resetModal').classList.remove('open');
+    showToast('Progres roadmap berhasil direset.');
+  });
+
+  $('chkIncludeChars').addEventListener('change', (e) => {
+    if (!state.charOptions) state.charOptions = {};
+    state.charOptions.includeInBrief = e.target.checked;
+    saveState();
+  });
+  $('chkSmartMatchChars').addEventListener('change', (e) => {
+    if (!state.charOptions) state.charOptions = {};
+    state.charOptions.matchByPage = e.target.checked;
+    saveState();
+  });
+
+  $('btnAddChar').addEventListener('click', () => {
+    if (!Array.isArray(state.characters)) state.characters = [];
+    state.characters.push({ name: '', desc: '' });
+    saveState();
+    renderChars();
+  });
+  $('btnSampleChars').addEventListener('click', () => {
+    state.characters = SAMPLE_CHARS.map((c) => ({ ...c }));
+    saveState();
+    renderChars();
+    showToast('Contoh 5 karakter baku Bende Mataram dimuat!');
+  });
+  $('btnCopyChars').addEventListener('click', () => {
+    const valid = (state.characters || []).filter((c) => (c.name || '').trim() || (c.desc || '').trim());
+    if (valid.length === 0) {
+      showToast('Belum ada karakter baku untuk disalin.');
+      return;
+    }
+    const text = 'Daftar Karakter Baku:\n' + valid.map((c) => `- ${(c.name || 'Tokoh').trim()}: ${(c.desc || '').trim()}`).join('\n');
+    copyText(text, 'Semua karakter baku disalin!');
+  });
+
+  $('chkIncludeSceneNarr').addEventListener('change', (e) => {
+    if (!state.charOptions) state.charOptions = {};
+    state.charOptions.includeSceneNarr = e.target.checked;
+    saveState();
+  });
+  $('btnToggleAllNarr').addEventListener('click', () => {
+    showNarrBoxes = !showNarrBoxes;
+    $('btnToggleAllNarr').textContent = showNarrBoxes ? 'Tutup Semua Narator' : 'Tampilkan Semua Narator';
+    renderArcs();
+  });
+  $('btnRegenAllNarr').addEventListener('click', () => {
+    if (state.arcs.length === 0) {
+      showToast('Belum ada roadmap yang dibuat.');
+      return;
+    }
+    state.arcs.forEach((arc) => {
+      arc.scenes.forEach((sc, idx) => {
+        const k = `${arc.id}_p${idx + 1}`;
+        const it = state.progress[k];
+        if (it) it.narrator = generateDetailedSceneNarrator(arc.title, sc.fullText, it.globalPage, state.characters);
+      });
+    });
+    saveState();
+    renderArcs();
+    showToast('Seluruh narator halaman detail berhasil dibuat ulang!');
+  });
+
+  loadState();
+  updateSrcStats();
+  renderAll();
+})();
+</script>
+</body>
+</html>
